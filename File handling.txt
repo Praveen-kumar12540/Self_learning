@@ -1,0 +1,102 @@
+File Handling in java
+==============================================================
+create a folder
+check if a folder exist 
+rename a folder
+delete a folder
+
+---
+
+create the file
+write data in the file
+read data from the file
+rename the file
+delete the file
+
+java.io.File => It is a special type of package in java which is provided different type of method and through
+those method we can handle File
+
+Handling property file in java
+==============================
+write data in property file
+---
+read data from property file
+(Read only properties or key,
+ Read only values, 
+ read all the properties and values)
+
+
+Handling CSVfile
+================
+create a CSVfile and write data in csv file
+----
+Read data from csv file
+(Approach 1: using scanner class,
+ Approach 2: Using split() method)
+
+Handling JSON file or Reading JSON file
+=======================================
+thease are the three most popular library available in the market to read the data from JSON file.
+1 Jackson library
+2 Gson library
+3 json-simple library
+
+1 Jackson library
+  --------------
+First read basic of json through same channel
+then go to mvnrepository.com
+search jackson library and click on jackson Databind
+and download dependency and add in pom.xml
+
+2 Gson library
+  ------------
+go to mvnrepository.com
+search Gson
+and download dependency and add in pom.xml
+and comment previous dependency you added
+
+3 json-simple library
+  -------------------
+then go to mvnrepository.com
+search json simple
+and download dependency and add in pom.xml
+and comment previous library u addedd
+
+Reading PDF File
+================
+PDFBOX Library= by using this library we can acheive read and write data from PDF File 
+then go to mvnrepository.com
+search PDF box
+and download dependency and add in pom.xml
+
+creating PDF File
+------------
+
+XML File in java
+================
+DOM prser=by using java DOM parser we will parse out xml file(Built_in java library)
+DOM=Document Object Model
+
+Additional Topics to Explore:
+Directory Traversal and Permissions
+File Locking
+Using CSV Libraries (Apache Commons CSV, OpenCSV)
+Working with Excel, YAML, and other file formats
+SAX, StAX for XML parsing
+Zip, Tar file handling
+
+
+
+theory psa wale java notes pe bhi hai and you can create notes by this and by the help of chatgpt also
+
+
+
+
+
+
+
+
+
+               
+
+

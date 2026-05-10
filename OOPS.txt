@@ -1,0 +1,116 @@
+#######################
+OOPS
+#######################
+
+1. Java Source File Structure-Introduction
+2. Java Source File Structure- Import Statement Introduction
+3. Important Points about Import Statement
+4. Java Source File Structure- Package Statement
+5. Important Points about Package Statement
+6. Class Level Modifiers: public and default
+7. Abstract Method
+8. Abstract class
+9. Abstract class vs Abstract Method
+10. Member Modifiers: public and default
+11. Member Modifiers: protected
+12. Summary of public,protected,default and private modifiers
+13. Interface - Introduction
+14. Interface Declaration and Implementation
+15. Data Hiding
+16. Abstraction
+17. Encapsulation
+18. Tightly Encapsulated Class
+19. Inheritance Introduction
+20. Importance of Inheritance
+21. Types of Inheritance
+22. Multiple Inheritance
+23. Cyclic Inheritance
+24. Method Signature
+25. Overloading Introduction
+26. Method Overloading:Case Study-1
+27. Method Overloading:Case Study-2
+28. Method Overloading:Case Study-3
+29. Method Overloading:Case Study-4
+30. Method Overloading:Case Study-5
+31. Method Overloading:Case Study-6
+32. Method Overriding
+33. Method Overriding Rules Part-1
+34. Method Overriding Rules Part-2
+35. Method Overriding Rules Part-3
+36. Method Overriding Rules Part-4
+37. Method Hiding
+38. Overriding wrt var-arg methods
+39. Overriding wrt variables
+40. Comparison between overloading and overriding
+41. Polymorphism Summary
+42. 3 Pillars of OOPs
+43. 3 Mantras of Object Type Casting
+44. Object Type Casting- Case Study
+45. Internal Things of Object Type Casting
+46. Different Scenarios with Object Type Casting
+-------------------------------------------------------
+
+#######################################
+java Source File Structure-Introduction:
+#######################################
+- In java program any number of class we can take but,
+- we must take atmost(either 0 or 1) one public class
+- if there is no public class you can use any name for java program
+- if there is public class cumpulsary name of the public class and name of the program must be matched
+
+class A{
+}
+public class B{
+}
+class C{
+}
+class D{
+}
+
+- the class which contain main() method and the name of the program there is no relation(like name of the program i save is sonal.java)
+- only public class name and name of the program reated to each other 
+
+class A{
+psvm(String[] args){
+sop("A class java")
+}}
+
+class b{
+psvm(String[] args){  
+sop("B class java")
+}}                     //save this progrma as sonal.java (it is a source file)
+
+class C{
+psvm(String[] args){
+sop("C class java")
+}}
+
+class D{
+}
+
+- Every class present in program will generated seperate dot class file(in this program it generated 4 dot class file but
+  sonal dot class file is not generated because there is no sonal class file)
+- so if we compile any particular class that class main() will executed
+- if class dones not have main() method it will give error
+- if dot class not present it will give error
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

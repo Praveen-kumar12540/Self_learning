@@ -1,0 +1,2713 @@
+********course content*****
+
+1. Introduction
+2. Runtime Stack Mechanism
+3. Default exception handling In java
+4. Exception hierarchy (Checked vs Unchecked Exception , Fully checked vs Partially checked)
+5. customised Exception handling by using try-catch
+6. Control flow in try-catch
+7. Method to print Exception information
+8. try with multiple catch block
+9. finally block
+10. Difference between final, finally and finalize
+11. various possible combinations of try-catch-finally
+12. Control flow in try-catch-finally
+13. Control flow in nested try-catch-finally
+14. throw keyboard
+15. throws keyboard
+16. Exception handling keyboard summary and various possible compile time errors
+17. customised or user defined exceptions
+18. top-10 exceptions
+19. 1.7 version enhancement
+     - try with resources(one 1.9 concept also added)
+     - multi-catch block
+--------------------------------------------------------------------------------------------------------------------
+
+#############
+Introduction:
+#############
+
+Exception:-
+---------
+- An exception is an unwanted or unexpected event that disrupts the normal flow of the program during execution.
+
+- It typically occurs due to external factors (like file not found, network issues, invalid input, etc.).
+
+purpose of Exception handling:-
+-----------------------------
+- To achieve graceful termination of the program without crashing abruptly.
+
+- It ensures that even when something goes wrong, the program can handle it and proceed safely.
+
+Meaning of Exception handling:-
+-----------------------------
+- Defining alternative way to continue rest of the program normally is called Exception handling.
+
+- Prevents the program from termination by catching and managing runtime errors.
+
+Example:
+-------
+try {
+    // Attempt to read data from a remote file (e.g., stored in an American server)
+    readRemoteFile("http://remote-server.com/data.txt");
+} catch (FileNotFoundException e) {
+    // If remote file not found, fall back to a local file to continue rest of the program normally
+    readLocalFile("local-data.txt");
+}
+
+NOTE:
+----
+- Always main flow we have to take inside the try block 
+  try block: Holds risky code (that might throw exceptions).
+
+- Handling code inside catch block (altrnative flow is available in catch block).
+  catch block: Holds handling logic or fallback/alternate flow.
+
+- finally block (optional): Used for cleanup operations, always executed regardless of exception.
+
+########################
+Runtime Stack Mechanism:
+########################
+
+What is Runtime Stack Mechanism?
+-------------------------------
+- For each thread, the JVM creates a separate runtime stack.
+
+- This stack is used to manage method calls and their execution.
+
+- Every time a method is called by the thread, an entry (called a stack frame or activation record) is pushed onto the stack.
+
+- When the method execution completes, its stack frame is popped(बाहर निकालना) from the stack.
+
+- After all method calls are completed and the thread is about to terminate, the corresponding stack is destroyed by the JVM.
+
+Important Notes:
+---------------
+- In every Java program, there can be multiple threads, but at least one thread always exists — this is the main thread.
+
+- Each thread maintains its own independent runtime stack.
+
+- This mechanism allows Java to manage method execution and exception handling per thread.
+       
+
+        |------------------|
+        | domoreStuff()    |
+        |------------------|  ← Stack Frame (Activation Record)
+        | doStuff()        |
+        |------------------|
+        | main()           |
+        |------------------|
+        Runtime Stack of main thread
+
+
+public class Test {
+
+    public static void main(String[] args) {
+        doStuff();
+    }
+
+    public static void doStuff() {
+        domoreStuff();
+    }
+
+    public static void domoreStuff() {
+        System.out.println("Hello");
+    }
+}
+              O/P= Hello
+
+💡 Real-World Insight
+  ------------------
+- Runtime Stack plays a critical role in exception handling. When an exception occurs, the JVM traverses the stack frames from top to bottom
+  (from current method to main) to find an appropriate catch block. If none is found, the program terminates abnormally.
+
+Q: What is the significance of the runtime stack in exception handling?
+
+A: The runtime stack keeps track of method calls. When an exception occurs, the JVM uses the stack to trace back method calls and look
+ for a matching catch block.
+
+###################################
+Default exception handling In java:
+###################################
+ 
+Defination:
+----------
+- If an exception occurs inside a method and is not handled by the program, then the JVM handles it using the default exception handler.
+- This is known as Default Exception Handling in Java.
+
+How it Works:
+------------
+- When an exception occurs:
+
+  - An exception object is automatically created by the JVM.
+
+  - This object contains:
+
+       -Name of the exception (e.g., ArithmeticException)
+       -Description of the problem (e.g., / by zero)
+       -Stack trace — list of method calls where the exception propagated(प्रसारित).
+
+- The default exception handler then prints this info to the console and terminates the program abnormally.
+
+Illustration of Stack Trace Flow:
+--------------------------------
+Exception: ArithmeticException
+Description: / by zero
+Stack Trace:
+  at Test.domoreStuff()
+  at Test.doStuff()
+  at Test.main()
+
+        |------------------|
+        | domoreStuff()    |← Top of the stack (suppose where exception occurred)
+        |------------------| 
+        | doStuff()        |
+        |------------------|
+        | main()           |
+        |------------------|
+        Runtime Stack (main thread)
+
+Example Code: (run in eclipse)
+------------
+1. public class Test {
+
+    public static void main(String[] args) {
+        doStuff();
+    }
+
+    public static void doStuff() {
+        domoreStuff();
+    }
+
+    public static void domoreStuff() {
+        System.out.println(10 / 0);  // ArithmeticException here
+    }
+}              Output:
+               Exception in thread "main" java.lang.ArithmeticException: / by zero
+                   at Test.domoreStuff(Test.java:13)
+                   at Test.doStuff(Test.java:9)
+                   at Test.main(Test.java:5)
+
+
+2. public class Test {
+
+    public static void main(String[] args) {
+        doStuff();
+    }
+
+    public static void doStuff() {
+        domoreStuff();
+        System.out.println(10/0);
+    }
+
+    public static void domoreStuff() {
+        System.out.println("hello");  
+    }
+}       
+      Output:
+               Exception in thread "main" java.lang.ArithmeticException: / by zero
+                   at Test.doStuff(Test.java:9)
+                   at Test.main(Test.java:5)
+
+3. public class Test {
+
+    public static void main(String[] args) {
+        doStuff();
+        System.out.println(10/0);
+    }
+
+    public static void doStuff() {
+        domoreStuff();
+        System.out.println("hi");
+    }
+
+    public static void domoreStuff() {
+        System.out.println("hello");  
+    }
+}       
+      Output:
+               Exception in thread "main" java.lang.ArithmeticException: / by zero
+                   at Test.main(Test.java:5)
+
+❗Important Notes:
+----------------- 
+- This is an abnormal termination.(atleast on mothod terminalte abnormally the total program is abnormal termination)
+
+- No further code is executed once the exception occurs and is unhandled.
+
+- Main thread terminates, and the program stops unless we handle the exception explicitly using try-catch.
+
+💡 Real-World Insight:
+  ------------------
+- Default exception handling is fine for quick testing, but in production systems, you should always handle exceptions explicitly to avoid
+  application crashes and to maintain control over the flow (e.g., logging errors, retrying operations, showing user-friendly messages, etc.).
+
+Q: What happens if an exception is not handled in Java?
+
+A: The JVM’s default exception handler is invoked, which prints the exception details and terminates the program abnormally.
+
+####################  
+Exception hierarchy:
+####################
+
+- So in java there are several exception and error are there, for all thease exception and error which class access parent class(root class)
+
+- Throwable class(root class) access java exception
+
+Throwable:
+---------
+- Throwable is a class, not an interface.
+- it is a root class for java exception hierarchy
+- it contain two child class 
+     a. Exception
+     b. Error
+
+Exception:
+---------
+- it is caused by our program only (e.g., invalid input, file not found).
+- Recoverable — you can handle these with proper logic.
+- it is recoverable
+
+Error:
+-----
+- it is caused by due to system resources (like virus attacked)
+- Caused by system-level problems like memory issues or JVM crashes.
+- it is Non-recoverable — usually should not be caught in code.
+
+                                                                      Throwable
+                                                                         |
+  _______________________________________________________________________|____________________________________________
+ |                                                                                                                    |
+ |                                                                                                                    |                                                                                                          
+Exception                                                                                                            Error
+   |                                                                                                                   |                                                                                                                                   
+   |                                                                                                                   |
+ __|_______________________________________________________________________________________                     _______|___________________________________________
+|                                   |           |                    |               |     |                   |                               |                |  |                
+|                                   |           |                    |               |     |                   |                               |                |  |--ExceptionInitilizationError
+Runtime Exception                Io Exception   SqlException   InterruptedException  |    ServeletException     VmError(VirtualMissionError)   LinkageError     |
+  |                                  |                                               |                           |                               |              |
+  |--AE (Arthematic Exception)       |--EOF Exception(End of file)                RemoteException                |--StackOverFlowError           |--Verify Error|
+  |--NPE (Nullpointer e)             |--FileNotFoundException                                                    |--OutOfMemmoryError                           |
+  |--CCe (class cached e)                                                                                                                                       |--AssertionError
+  |--IndexOutOfBoundException
+  |      |
+  |      |--AIIOBE (ArrayIndexOutOfBound e)
+  |      |--SIOOBE (StringIndexOfBound e)
+  |
+  |--IllegalArgumentException
+          |
+          |-NumberFormatException  
+
+
+- In this there are several Exception and error but we put only this.
+
+
+Checked vs Unchecked Exception:
+==============================
+
+  Checked Exception:(CompileTime)
+  -----------------
+
+- The exception which are checked by compiler for smooth execution of program at Compile whether programer handling or not this is called checked exception.
+
+- Detected at CompileTime
+
+- It is handle by programer
+
+Example: (run in eclipse)
+-------
+- FileNotFoundException, InterruptedException etc.
+
+1.
+import java.io.*;
+class Test
+{
+public static void main(String[] args)
+{
+PrintWriter pw= new PrintWriter ("abc.txt");
+pw.println ("Hello");
+}
+    O/P= ?
+   ------------------------------
+import java.io.*;
+
+public class Test {
+    public static void main(String[] args) throws FileNotFoundException {
+        PrintWriter pw = new PrintWriter("abc.txt"); // Checked Exception
+        pw.println("Hello");
+        pw.close();
+    }
+}
+✅ Handled or declared with throws – otherwise compile-time error.
+
+2.
+class Test{
+psvm(String[] args){
+sopln("i want to sleep very happily")
+Thread.sleep(1000) <-Sleeping state 
+}
+  O/P= ?
+
+NOTE:- checked exception tell only possibility to compiler whether it will give exception
+
+  Unchecked:(Runtime)
+  ---------
+
+- The Exception which are not checked by compiler whether programer handling or not such type of exception are default uncheked exception
+
+- Detected at Runtime
+
+Example: (run in eclipse)
+-------
+- ArthematicException, NullPointerException etc
+ 
+class Test{ 
+psvm(String[] args){
+sop(10/0); // ArithmeticException at runtime
+}
+   O/P= ?
+🛑 No compile-time error — handled only at runtime.
+
+VVI NOTE:
+--------
+- which are checked and which are unchcked:-
+  
+- Error and its child classes are unchecked
+
+- Runtime Exception and its child classes are unchecked
+
+- All other subclasses of Exception (except RuntimeException) like,
+  Throwable, IoException, InterruptedException etc,
+
+Fully checked vs Partially checked:
+================================
+
+Fully checked:
+------------
+
+- when parents checked as well as child is also checked is called fullychecked (Parent and child both are checked).
+  Ex-> IoException, InterruptedException, RemoteException etc,
+
+Partially checked:
+----------------
+
+- when parents checked but child is not checked is called partially checked (Parent is checked, but child is unchecked).
+  Ex-> In java only two class are partiallychecked, Throwable and Exception
+
+NOTE:
+----
+- The only possible partial checked in java are only two class
+   1. Throwable
+   2. Exception
+- except the remaning class are fully checked
+
+💡 Real-World Insight:
+  ------------------
+- In large-scale applications, checked exceptions are used to enforce error handling, like file access or database issues.
+  Unchecked exceptions usually indicate programming bugs (e.g., NullPointerException) that should be fixed, not caught.
+
+Q: Why are RuntimeExceptions unchecked?
+
+A: Because they typically represent programming mistakes (like null access or bad casting). Requiring a try-catch would clutter the code unnecessarily.
+
+##################################################
+customised Exception handling by using try-catch:
+##################################################
+
+Definition:
+----------
+- Exception handling means writing an alternative way to run the program normally, even if something goes wrong in a risky part of the code
+ (like dividing by zero, reading a missing file, etc.).
+
+- We use try-catch to catch the error and continue the program without crashing.
+
+🔸 Risky Code vs Handling Code:
+  ----------------------------
+
+- Risky code: Code that might throw an exception.
+
+- Handling code: Code that catches and resolves the exception to allow the program to continue normally.
+
+try {
+    // Risky code
+} catch (ExceptionType e) {
+    // Handling code
+}
+
+ NOTE: 
+ ----
+- in try block alway take risky code means which caused exception
+
+- handling code take inside catch block
+
+-Example 1: (run in eclipse)
+ ---------
+✅ Real-World Example Without try-catch (Abnormal Termination):
+   ----------------------------------------------------------
+
+public class Test {
+    public static void main(String[] args) {
+        System.out.println("Statement-1"); // Imagine opening DB connection
+        System.out.println(10 / 0);        // Imagine DB read fails (ArithmeticException)
+        System.out.println("Statement-2"); // Imagine closing DB connection
+    }
+}
+  O/P= Statement-1
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+    at Test.main(Test.java:4)
+
+   ❗ Execution stops abruptly
+   ❗ Code after exception is never executed
+   ❗ Abnormal termination (non-graceful)
+
+
+✅ Real-World Example With try-catch (Graceful Termination):
+   --------------------------------------------------------
+
+public class Test {
+    public static void main(String[] args) {
+        System.out.println("Statement-1"); // Open DB
+
+        try {
+            System.out.println(10 / 0);    // Risky code
+        } catch (ArithmeticException e) {
+            System.out.println("Recovered: " + 10 / 2); // Handling code
+        }
+
+        System.out.println("Statement-2"); // Close DB
+    }
+}
+  O/P= Statement-1
+       Recovered: 5
+       Statement-2
+       ✅ Program continues normally after handling the exception.
+       ✅ Graceful termination.
+
+🧠 Internal Flow:
+   -------------
+Try Block:
+    - Executes risky code
+    - If exception occurs, control jumps to corresponding catch block
+Catch Block:
+    - Executes handling code
+    - After catch block, remaining program continues as usual
+
+
+Q: Can we keep System.exit(0) inside catch?
+
+A: Yes. But it will stop the entire JVM immediately, skipping remaining code and even finally blocks.
+
+#########################
+Control flow in try-catch:
+#########################
+
+Try{
+statement-1;
+statement-2;
+statement-3;
+}
+catch(xxx e)  //xxx means any type of exception
+{
+statement-4;
+}
+statement-5;
+
+case-1
+------
+- if there is no Exception
+    1,2,3,5 execute normally (normal termination)
+
+case-2
+------
+- if an Exception raised at statement-2 and corresponding catch block mtched
+    1,4,5 execute (normal termination)
+
+case-3
+------
+- if an exception raised at statement-2 and corresponding catch block not matched
+    1 execute,(Abnormal termination)
+
+NOTE:
+----
+- if inside try block if any exception raised even you handle the exception, then rest of the try block always never goes to be executed 
+  i.e, always put only risky code inside try, and keep normal code outside.
+
+- in every risky area you can take seperate try-catch block like,
+
+try{
+// //
+}
+catch(xxx e)
+{
+}
+try{
+// //
+}
+catch(xxx e)
+{
+}
+
+case-4:
+------
+- if an Exception raised at statement-4 or statement-5
+    Abnormal termination
+
+ * Because if any Exception raised out side of try block, then catch block are not resoponsible, always give Abnormal termination
+
+Q: What happens if an exception is thrown outside the try block?
+
+A: The catch block cannot catch it. JVM will handle it → abnormal termination.
+
+######################################
+Method to print Exception information:
+######################################
+
+- When an exception occurs, Java provides 3 main methods (from Throwable class) to print useful info about it.
+
+- To print Exception information to the console
+
+1: e.printStack trace()  
+----------------------
+  - NOTE: No need to use System.out.println() — it's already inside this method.
+
+  - it give full exception info: name of Exception and description or Exception follwed by stack trace 
+
+2: e.toString()
+--------------
+  sop(e); or
+  sop(toString());
+ 
+  - it give name of Exception : Descrption
+
+3: e.getMessage()
+----------------
+  sop(e.getMessage)
+
+  - it give Description 
+
+Example: (run in eclipse):
+-------------------------
+
+public class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println(10 / 0);          // run all one by one
+        } catch (ArithmeticException e) {
+            e.printStackTrace(); // Best: Full info
+            System.out.println(e); // Uses toString()
+            System.out.println(e.toString()); // Same as above
+            System.out.println(e.getMessage()); // Only the message
+        }
+    }
+}
+
+📌 Best Practice:
+----------------
+✅ Always use e.printStackTrace() for debugging — it gives complete details.
+✅ Use getMessage() or toString() when you want to log custom errors.
+
+##############################
+try with multiple catch block:
+##############################
+
+✅ Why use multiple catch blocks?
+   -----------------------------
+- To handle different types of exceptions differently, and provide a custom solution for each one.
+
+❌ Bad Practice: One generic catch block(non recomended)
+try
+{
+AE    // risky code
+FNFE
+SqlE
+}
+catch(Exception e)
+{
+// One block for all — Not recommended ❌
+}
+
+🔴 Issue:
+-You're catching all exceptions using a generic block, losing control over specific exception handling logic.
+--------------------------------------------------------
+
+✅ Best Practice: Use multiple catch blocks(highly recomended)
+
+Try
+{
+// risky code
+}
+
+catch(AE e)
+{
+//Perform alternative AE
+}
+
+catch(FNFException e)
+{
+//use local file instead of remote file
+}
+
+catch(SqlException e)
+{
+//use oreacle db instead of MySql db
+}
+
+catch(Exception e)   // this is parent exception
+{                     // if any other Exception is coming other than that exception, this catch block is handling                       
+//default handling code
+}
+
+-------------------------------------------------------------
+
+⚠️ Very Important: Catch Block Order Matters!
+--------------------------------------------
+
+  - it try with multiple catch block are there jvm is also going to consider catch block from 'Top to Bottom' 
+ 
+  - NOTE: - if try with multiple catch block are there, then order of catch block is important cumpulsary go to 'Child To Parent'
+    ----  - if you take parent first it will give compile time error.
+
+Example 1: ❌ Invalid – Parent first:  (run all in eclipse)
+------------------------------------
+
+class Test{
+public static void main(String[] args){
+
+try
+{
+System.out.println(10/0);
+}
+catch (Exception e) // this catch block parent exception caught first
+{
+System.out println("Exception" );
+}
+catch (ArithmeticException e) // then this catch block is not in used i.e, it give error
+{
+System.out println("ArithmeticException");
+}
+
+ O/P = error: Exception java.lang AE has already been caught.
+
+
+Example 2 Valid – Child first:
+-----------------------------
+
+class Test{                                // NOTE: Always follows in this order
+public static void main(String[] args){
+
+try
+{
+System.out.println(10/0);
+}
+
+catch (ArithmeticException e) // this is handle AE
+{
+System.out println("Arithmetic Exception");
+}
+
+catch (Exception e) // this can handle any Exception other than AE
+{
+System.out println("Exception" );
+}
+   O/P = Arthematic Exception
+
+
+❌ Example 3: Duplicate catch block:
+-----------------------------------
+
+class Test{                                // NOTE: Always follows in this order
+public static void main(String[] args){
+
+try
+{
+System.out.println(10/0);
+}
+
+catch (ArithmeticException e) // this is handle AE
+{
+System.out println("Arithmetic Exception");
+}
+
+catch (ArthematicException e) // this can handle any Exception other than AE
+{
+System.out println("Arthematic Exception" );
+}
+   O/P = error
+
+##############
+finally block:
+##############
+
+✅ What is finally?
+
+- finally is a special block that is always executed, no matter what — whether an exception occurs or not, whether it’s handled or unhandled.
+
+Open db connection
+
+Read data
+
+close db connection -> // this activity is called Resource dealocation code 'cleanup code'
+
+** writing cleanup code inside try block is not recomended**
+try
+{
+Open db connection
+Read data
+close db connection
+}
+catch(Exception e)
+{ 
+
+}
+
+** writing cleanup code inside catch block is not recomended**
+try
+{
+Open db connection
+Read data
+}
+catch(Exception e)
+{ 
+close db connection
+}
+
+** writing cleanup code inside finally block is recomended**
+try
+{
+Open db connection
+Read data
+}
+catch(Exception e)
+{ 
+//some handling code
+}
+finally
+{
+close db connection
+}
+
+NOTE very very important:
+------------------------
+
+Speciality of finally block:
+---------------------------
+- Advantage of finally block is it will be executed always whether execution rise or not rise, handle or not handle, even in abnormal condition 
+  finally block is executed
+
+Purpose of finally block:
+------------------------
+- Objective of finally block is to To write cleanup code, like:
+
+Closing DB connections
+Closing files
+Releasing network sockets
+Releasing any resources
+
+📌 Cleanup code = Resource deallocation code
+
+try{
+//Risky code
+}
+
+catch(Exception e)
+{
+//Handling code
+}
+
+finally
+{
+//cleanup code
+}
+
+Example 1: (if there is no exception): (run all example in eclipse)
+-------------------------------------
+
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("try");
+        } catch (Exception e) {
+            System.out.println("catch");
+        } finally {
+            System.out.println("finally");
+        }
+    }
+}
+  O/p = try, finally(if there is no exception finally will be exucuted)
+
+Example 2: (if exception raised and handle): 
+-------------------------------------------
+
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("try");
+            System.out.println(10 / 0); // AE
+        } catch (ArithmeticException e) {
+            System.out.println("catch");
+        } finally {
+            System.out.println("finally");
+        }
+    }
+}
+  O/p = try,catch,finally(if exception raised and handle finally also executed)
+
+Example 3: (if exception raised but not handle): 
+----------------------------------------------
+
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("try");
+            System.out.println(10 / 0); // AE
+        } catch (NullPointerException e) {
+            System.out.println("catch");
+        } finally {
+            System.out.println("finally");
+        }
+    }
+}
+  O/p = try,finally, RE:|by zero (if exception raised but not handle finally also executed)
+
+
+***Finally vs return statement in java***
+======================================
+
+✅ Key Concept:
+--------------
+- first finally will be consider after the return will consider.
+
+- finally block get higest priority
+
+- If a return statement exists in try or catch, the finally block still executes.
+
+- If the finally block also contains a return, it will override any return from try or catch.
+
+💎 Rule of Thumb:
+----------------
+👉 finally block always runs before method returns
+👉 If finally has a return → it takes priority over the return from try or catch
+
+Example 1 (try return some value, which return statement will be considerd): (all example run in eclipse)
+---------------------------------------------------------------------------
+class Test{
+psvm(String[] args){
+
+try
+{
+sop("try");
+return;
+}
+catch(Exception e)
+{
+sop("catch");
+}
+finally
+{
+sop("finally");
+}}
+  O/P = try, finally
+
+Example 2 (try,catch,finally all are return some value, which return statement will be considerd):
+-------------------------------------------------------------------------------------------------
+class Test {
+    public static void main(String[] args) {
+        System.out.println(m1());
+    }
+
+    public static int m1() {
+        try {
+            System.out.println("777");
+            return 100;
+        } catch (Exception e) {
+            System.out.println("888");
+            return 200;
+        } finally {
+            System.out.println("999");
+        }
+    }
+}
+  O/P = 777, 999, 100
+
+🧠 Interview Tip:
+
+"If both try and finally have return statements, the value from finally is returned. But finally always executes — even if the method has already decided to return."
+
+
+***Finally block vs System.exit(0)***
+=====================================
+
+✅ Normally:
+The finally block always executes after try and catch (whether exception occurs or not).
+
+❌ But with System.exit():
+finally block will NOT execute, because System.exit() shuts down the JVM immediately.
+
+Once JVM terminates, no cleanup code (like finally) will run.
+
+🔎 Why?
+finally block is executed by the JVM.
+
+When System.exit(0) is called, JVM exits instantly, skipping the execution of finally.
+
+System.exit(0) dominate finally block
+   
+    - 0(zero) is exit status code
+    - 0 means normal termination
+    - System.exit(0) → Normal termination
+    - System.exit(1), exit(2), etc. → Abnormal termination
+    - if you take 1,2,14 any number instead of 0 means abnormal termination
+    - there is no problem if u take 0 or not program exucute normally    
+
+Example 1:
+---------
+
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("try");
+            System.exit(0);  // 💀 JVM terminates here
+        } catch (Exception e) {
+            System.out.println("catch");
+        } finally {
+            System.out.println("finally");  // ❌ This will NOT execute
+        }
+    }
+}
+  O/P = try (finally will not be executed)
+
+🧠 Interview Tip:
+
+❓ "Is there any case when finally block doesn’t execute?"
+✅ Yes → When System.exit() or a fatal JVM crash (like kill -9) occurs.
+
+
+Control flow in try-catch-finally:
+==================================
+
+try           (run in eclipse)
+{
+statement-1;
+statement-2;
+statement-3;
+}
+catch(xxx e)
+{
+statement-4;
+}
+finally
+{
+statement-5;
+}
+statement-6;
+
+case-1:
+------
+- If there is no Exception.
+   1, 2, 3, 5, 6 Normal termination
+
+case-2:
+------
+- if an Exception raised at statement-2 and corresponding catch block matched
+   1,4,5,6 Normal termination
+
+case-3:
+------
+- if an Exception raised at statement-2 and corresponding catch block not matched
+   1,5, Abnormal termination
+
+case-4:
+------
+- if an Exception raised at statement-4
+    Abnormal termination but before that finally block will be executed
+
+case-5:
+------
+- if an Exception raised at statement-5 and statment-6
+    Abnormal termination
+
+🎯 Important Notes:
+✅ finally always executes, even if:
+
+Exception is handled
+
+Exception is not handled
+
+❌ Only skipped if JVM shuts down via System.exit(0) or a fatal crash.
+
+🚫 Don't write risky code inside finally, as exceptions there can hide original errors.
+
+nested try-catch-finally:
+========================
+
+try{
+|
+|// outer try block            
+|  try                          
+|  {                                   
+|  // inner try block
+|  }                                   
+|catch(xxx e)                            
+|  {
+|  // inner catch block
+|  }
+}
+catch(xxx e)
+{
+\\Outer catch block
+}
+finally
+{
+//Outer finally block
+}
+
+NOTE : - ✅ Place general risky code inside the outer try block.
+----       
+       - ⚠️ Place very sensitive / highly risky code inside the inner try block.
+
+       - If inside inner try block Exception raised if inner catch is unable to handle
+         the outer catch are responsible to handle.
+       
+       - 🔄 Regardless of where the exception is handled, the outer finally block will always execute.
+
+Example 1: Exception handled in inner catch block (run all in eclipse)
+-------------------------------------------------
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("outer try");
+
+            try {
+                System.out.println("inner try");
+                System.out.println(10 / 0); // ArithmeticException
+            } catch (ArithmeticException e) {
+                System.out.println("inner catch block");
+            }
+
+            System.out.println("after inner try-catch");
+        } catch (Exception e) {
+            System.out.println("outer catch block"); // Not executed
+        } finally {
+            System.out.println("outer finally block");
+        }
+    }
+}
+  O/P: outer try, inner try, inner catch block, after inner try-catch, outer finally
+
+Example 2: Inner catch block does NOT handle the exception
+----------------------------------------------------------
+class Test {
+    public static void main(String[] args) {
+        try {
+            System.out.println("outer try");
+
+            try {
+                System.out.println("inner try");
+                System.out.println(10 / 0); // ArithmeticException
+            } catch (NullPointerException e) {
+                System.out.println("inner catch block");
+            }
+
+            System.out.println("after inner try-catch"); // Skipped due to unhandled exception
+        } catch (Exception e) {
+            System.out.println("outer catch block"); // This handles it
+        } finally {
+            System.out.println("outer finally block");
+        }
+    }
+}
+ O/P: outer try, inner try, outer catch block, outer finally block
+
+
+Control flow in nested try-catch-finally:
+=========================================
+try               (make this program and practic by own in eclipse)
+{
+statement-1;
+statement-2;
+statement-3;
+    try
+    {
+     statement-4;
+     statement-5;
+     statement-6;
+    }
+    catch(xxx e)
+    {
+    statement-7;
+    }
+    finally
+    {
+    statement-8;
+    }
+   statement-9;
+}
+
+catch(xxx e)
+{
+statement-10;
+}
+finally
+{
+statement-11;
+}
+
+case-1:
+------
+- if there is no Exception
+    1,2,3,4,5,6,8,9,11 Normal Termination
+
+case-2:
+------
+- if an Exception raised at statement-2 and corresponding catch block matched
+     1,10,11,12 Normal termination
+
+case-3:
+------
+- if an Exception raised at statement-2 and corresponding catch block not matched
+   1,11 AbNormal termination
+
+case-4:
+------
+- if an Exception raised at statement-5 and corresponding inner catch block matched
+   1,2,3,4,7,8,9,11,12 Normal termination
+
+case-5:
+------
+- if an Exception raised at statement-5 and corresponding inner catch block not matched, but outer catched blocked matched
+   1,2,3,4,8,10,11,12 Normal termination
+
+case-6:
+------
+- if an Exception raised at statement-5 and botched inner and outer catched block are not matched
+   1,2,3,4,8,11 Abnormal termination
+
+case-7:
+------
+- if an Exception raised at statement-7 and corresponding catch block matched
+   1,2,3,(4,5,6 may be execute or may be not),8,10,11,12 Normal termination
+
+case-8:
+------
+- if an Exception raised at statement-7 and corresponding catch block not matched
+    1,2,3,(4,5,6 may be execute or may be not),8,11 AbNormal termination
+
+
+case-9:
+------
+- if an Exception raised at statement-8 and corresponding catch block matched
+   1,2,3,(4,5,6,7 may be execute or may be not),11,11,12 Normal termination
+
+
+case-10:
+------
+- if an Exception raised at statement-8 and corresponding catch block not matched
+   1,2,3,(4,5,6,7 may be execute or may be not),11 AbNormal termination
+
+case-11:
+------
+- if an Exception raised at statement-9 and corresponding catch block matched
+   1,2,3,(4,5,6,7 may be execute or may be not),8,10,11,12 Normal termination
+
+
+case-12:
+------
+- if an Exception raised at statement-9 and corresponding catch block not matched
+   1,2,3,(4,5,6,7 may be execute or may be not),8,11 AbNormal termination
+
+
+case-13:
+------
+- if an Exception raised at statement-10 
+    AbNormal termination but before outer finally block are executed
+
+
+case-14:
+------
+- if an Exception raised at statement-11 or statement-12 
+    AbNormal termination 
+
+
+various possible combinations of try-catch-finally: (make into program and run in eclipse)
+==================================================
+(1).
+try
+{
+}
+catch(X e)
+{
+}
+O/P= valid
+
+(2).
+try
+{
+}
+catch(X e)
+{
+}
+catch(Y e)
+{
+}
+O/P= valid, (because different Exception like one is X and one is Y)
+
+(3).
+try
+{
+}
+catch(X e)
+{
+}
+catch(X e)
+{
+}
+O/P= ce(compile time): Exception already caught (because same Exception like one is X and one is x)
+
+(4).
+try
+{
+}
+catch(X e)
+{
+}
+finally
+{
+}
+O/P= valid,
+
+(5).
+try
+{
+}
+catch(X e)
+{
+}
+try
+{
+}
+catch(X e)
+{
+}
+O/P= valid
+
+(6).
+try
+{
+}
+finally
+{
+}
+O/P= valid,
+
+(7).
+try
+{
+}
+O/p= ce: try without catch or finally
+
+(8).
+catch(X e)
+{
+}
+O/p= ce: catch without try
+
+(9).
+finally
+{
+}
+O/p= ce: finally without try
+
+(10).
+try
+{
+}
+finally
+{
+}
+catch(X e)
+{
+}
+O/P= ce:catch without try, (order is compulsary try-catch-finally)
+
+(11).
+try
+{
+}
+try
+{
+}
+catch(X e)
+{
+}
+finally
+{
+}
+O/P= ce: try without catch or finally
+
+(12).
+try
+{
+}
+catch(X e)
+{
+}
+catch(Y e)
+{
+}
+O/P= valid
+
+(13).
+try
+{
+}
+catch(X e)
+{
+}
+finally
+{
+}
+finally
+{
+}
+O/P= ce: finally withot try
+
+(14).
+try
+{
+sop("hello")
+catch(X e)
+}
+
+O/P= ce: try without catch or finally
+     ce: catch without try
+
+(15).
+try
+{
+}
+catch(X e)
+{
+}
+sop("hello");
+catch(Y e)
+{
+}
+O/P= ce: catch without try
+
+(16).
+try
+{
+}
+sop("hello");
+finally
+{
+}
+O/P= ce: finally without try
+
+(17).
+try
+{
+  try
+  {
+  }
+  catch(X e)
+  {
+  }
+}
+catch(Y e)
+{
+}
+O/P= valid
+
+(18).
+try
+{
+  try
+  {
+  }
+  catch(X e)
+  {
+  }
+}
+catch(X e)
+{
+}
+O/P= valid
+  
+(19).
+try
+{
+  try
+  {
+  }
+}
+catch(X e)
+{
+}
+O/P= ce: try without catch or finally
+
+(20).
+try
+{
+}
+  catch(X e)
+{
+  try
+  {
+  }
+  catch(X e)
+  {
+  }
+}
+O/P= valid
+
+(21).
+try
+{
+}
+catch(X e)
+{
+}
+finally
+{
+  try
+  {
+  }
+  catch(X e)
+  {
+  }
+  finally
+  {
+  }
+}
+O/P= valid
+
+###############
+throw keyboard:
+###############
+
+- The throw keyword is used to explicitly hand over an exception object to the JVM.
+
+- Purpose: To indicate something has gone wrong and stop the normal execution of a program by manually throwing an exception.
+
+       Excetion object
+    ( )--------------->( )
+    | |                | |
+    | |      [throw]   | |
+    |_|                |_|
+  Programer            JVM
+     
+.
+
+🔁 Internal vs Explicit Exception Throwing:
+------------------------------------------     (run all program in eclipse)
+
+✅ Without throw keyword (implicit)
+   ---------------------               
+
+class Test {
+    public static void main(String[] args) {
+        System.out.println(10 / 0); // JVM throws ArithmeticException internally
+    }
+}
+
+O/P: Exception in thread "main" java.lang.ArithmeticException: / by zero
+
+✅ With throw keyword (explicit)
+-------------------------------
+
+class Test{
+public static void main(String[] args) {
+ _____    ____________________________________
+|throw|  |new ArthematicException("/by zero");|---> creation of Exception object explicitly
+|_____|  |____________________________________|
+      |
+}}    |
+      |
+      |
+   handover our created Exception object to the JVM normally
+
+O/P: Exception in thread "main" java.lang.ArithmeticException: / by zero
+
+
+NOTE:
+----
+- Final output of both program are same but,
+- without throw keyword everything happen internally (JVM creates and throws the exception)
+- with throw keyword everything are happen explicitly. (Developer creates and throws the exception)
+
+
+important case related to our throw keyword:
+-------------------------------------------       (run both program in eclipse)
+                                
+📌 Case 1: Throwing a reference variable:
+----------------------------------------
+class Test {
+    static ArithmeticException e = new ArithmeticException();
+    public static void main(String[] args) {
+        throw e;
+    }
+}
+
+- in this we create object
+
+O/P= RuntimeException: java.lang.ArithmeticException
+
+    -------
+
+class Test {
+    static ArithmeticException e;
+    public static void main(String[] args) {
+        throw e; // e is null
+    }
+}
+
+- in this we do not create object
+
+O/P= RuntimeException: java.lang.NullPointerException
+
+NOTE:
+----
+throw e; --> 💡 If the reference is null → JVM throws NullPointerException, not ArithmeticException.
+
+📌 Case 2: Compile-time unreachable statement:
+---------------------------------------------
+
+class Test{
+psvm(String[] args){
+sop(10/0); // At this line compiler don't know AE will raised
+
+}}
+
+O/P= RE: AE /by zero
+
+   ------
+
+class Test{
+psvm(String[] args){
+throw new ArthematicException("/by zero"); // but in this case we are using throw keyword explicitly so compiler aware at this point AE: will raised
+sop("hello"); // then why this line give the chance thats why it give unreachable statement
+
+}}
+
+O/P= CE: unreachable statement
+
+conclusion:  - After throw keyword we can't write any statement directly otherwise it will give unreachabel statement.
+----------   - After throw, if the statement is not handled, compiler treats it as method termination, and any code written after is unreachable.
+
+📌 Case 3: Throwing a normal Java object:
+----------------------------------------
+
+class Test {
+    public static void main(String[] args) {
+        throw new Test(); // ❌ CE
+    }
+}
+
+- here we used throw keyword for java test class
+
+O/P: Compile-time Error: Incompatible types - found: Test, required: Throwable
+
+NOTE:
+----
+- throw keyword accept only Exception and error
+- throw only works with objects of type Throwable or its subclasses (Exception, Error).
+
+Throwable
+ | 
+ |--Exception
+ |--Error
+
+- throw keyword is not use for normal java class object
+
+✅ Example: Custom Exception:
+----------------------------
+class Test extends RuntimeException {
+    public static void main(String[] args) {
+        throw new Test(); // ✅ Valid custom exception
+    }
+}
+
+       Throwable
+          |
+       Exception
+          |
+        Runtime
+          |
+         Test
+
+O/P: Exception in thread "main" test
+🧠 Since Test extends RuntimeException, it’s a valid unchecked exception — no compile-time error.
+ 
+ - it is RuntimeException but not CompileTime error because there is no syntactical mistake
+ 
+################
+throws keyboard:
+################
+
+- The throws keyword is used to delegate the responsibility of exception handling to the caller (e.g., JVM or another method).
+
+- It's used only for checked exceptions.
+
+- purpose of using throws keyword is To deligate responsibility of excepting handling to the caller(JVM is the caller), now caller is responsible to handle this Exception.
+
+- So in our program if any chance of raised of checked Exception, cumpulsary we should handle otherwise compiletime errror unreported error
+
+- If there's a chance of a checked exception being raised, the compiler forces us to handle it — either by:
+
+  (1). try-catch block
+  (2). throws keyboard
+
+
+Example:  (run all in eclipse)
+-------
+class Test{
+psvm(String[] args){ // this example we can handle by try-catch and throws keyword
+
+Thread.sleep(1000);
+}}
+
+
+By using try-catch:
+------------------
+class Test {
+    public static void main(String[] args) {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+ By using throws keyword:
+ -----------------------
+class Test {
+    public static void main(String[] args) throws InterruptedException {
+        Thread.sleep(1000);
+    }
+}
+
+NOTE:
+----
+- In try-catch we are handling the Exception but in 'throws'
+
+- In throws keyword we are not handling we are just delegating responsibility to the caller (jvm or another method).
+
+- throws keyword required only to convince compiler
+
+- Uses of throws keyword doesnot prevent abnormal termination that's why recomended to use try-catch
+
+- throws keyword required only for checked Exception and for unchecked Exception there is no use.
+
+
+throws keyword across multiple method:
+-------------------------------------
+Example 1:
+---------                    (run all in eclipse one by one option)
+class Test {
+    public static void main(String[] args) {
+        doStuff(); // Caller
+    }
+
+    public static void doStuff() {
+        doMoreStuff();
+    }
+
+    public static void doMoreStuff() {
+        Thread.sleep(1000); // Checked exception
+    }
+}
+
+O/P = Compile-time Error: Unreported exception java.lang.InterruptedException
+
+✅ Fix with Method Chaining (Delegation)--->
+ 
+doMoreStuff() delegatd to -> doStuff() delegated to -> main() delegated to -> JVM
+
+Option 1.
+--------
+class Test{
+
+psvm(String[] args)
+{
+doStuff();
+}
+public static void doStuff()
+{
+doMoreStuff();
+}
+public static void doMoreStuff() throws InterruptedException
+{
+Thread. sleep (1000);
+}}
+  O/P=?
+
+Option 2.
+--------
+class Test{
+
+psvm(String[] args)
+{
+doStuff();
+}
+public static void doStuff() throws InterruptedException
+{
+doMoreStuff();
+}
+public static void doMoreStuff() throws InterruptedException
+{
+Thread. sleep (1000);
+}}
+    O/P= ?
+
+Option 3.
+--------
+class Test{
+
+psvm(String[] args) throws InterruptedException
+{
+doStuff();
+}
+public static void doStuff() throws InterruptedException
+{
+doMoreStuff();
+}
+public static void doMoreStuff() throws InterruptedException
+{
+Thread. sleep (1000);
+}}
+   O/P=?
+
+Example 2:
+---------
+
+class Test{
+
+psvm(String[] args) throws InterruptedException
+{
+doStuff();
+}
+public static void doStuff()
+{
+doMoreStuff();
+}
+public static void doMoreStuff() 
+{
+Thread. sleep (1000);
+}}
+
+  O/P = CE: unreported Exception IE, must be caught or declared to be thrown
+
+ - Because we are not delegating in this in every method we have to delegate, 
+   if we forget atleast one method it will give CE.
+
+
+Importemt cases related to throws keyword:
+-----------------------------------------   (run all in eclipse)
+
+case-1:
+------
+
+class Test throws Excetion // class
+{
+Test() throws Excetion   // constructor
+{
+}
+public void main() throws Excetion // method
+{
+}
+
+- throws keyword is applicable only for method and constructor nto for classes. 
+
+case-2:
+------
+
+class Test{
+
+psvm(String[] args) throws test
+{
+}}
+ O/P= CE: incompatible type: Test cannot be converted to Throwable
+
+✔️ To fix:,,,
+
+class Test extends Throwable  // you can take Exception or RuntimeException instead of Throwable like, extends Exception or extends RuntimeException
+{
+psvm(String[] args) throws test
+{
+}}
+
+case-3:
+------
+
+class Test{
+
+psvm(String[] args) 
+{
+throw new Exception(); 
+}}
+  O/P = RE: unreported exception, must be caught or declared to be thrown(because this is checked)
+
+class Test{
+
+psvm(String[] args) 
+{
+throw new Error();
+}}
+
+O/P = CE: exception in thred main j.l error (and this is unchecked)
+
+case-4:
+------
+
+try
+{
+sop("hello");
+}
+catch(AE e)
+{
+}
+  O/P = compile(because it is unchecked)
+
+try
+{
+sop("hello");
+}
+catch(Exception e)
+{
+}
+  O/P = compile(because it is partially checked)
+
+try
+{
+sop("hello");
+}
+catch(IOException e)
+{
+}
+  O/P = Not compile(because it is Fully checked)
+
+try
+{
+sop("hello");
+}
+catch(IE e)
+{
+}
+  O/P = Not compile(because it is fully checked)
+ 
+try
+{
+sop("hello");
+}
+catch(Error e)
+{
+}
+  O/P = compile(because it is unchecked)
+
+conclusion:
+----------
+- within the try block if there is no chance of exception we can't write catch block for that Exception, by mistake if we are writing we get error
+  this is only applicable for 'Fully checked' not for Partially checked and not for Unchecked.
+
+Interview-Level Questions:
+--------------------------
+1. Checked vs Unchecked Delegation
+
+Q: Why do we need throws IOException in multiple methods rather than only the top-level?
+
+A: Because the compiler enforces checked exceptions at each method boundary; every method that might let the exception propagate must declare it.
+
+2. Error Handling Strategy
+
+Q: When would you choose throws over try-catch?
+
+A: Use throws when you want to let a higher layer decide how to handle it (e.g., logging, retry, user message), and use try-catch when you can meaningfully recover immediately.
+
+3. Partial Delegation
+
+Q: What happens if one intermediate method in the call chain forgets to declare throws?
+
+A: It results in a compile-time error: “unreported exception must be caught or declared to be thrown.”
+
+4. Throws with RuntimeException
+
+Q: Is it mandatory to declare unchecked exceptions in throws?
+
+A: No, unchecked exceptions (RuntimeException and its subclasses) are not required to be declared.
+
+5. Throws in Constructors
+
+Q: Can you declare throws in a constructor? Give an example.
+
+A: Yes.
+
+#############################################################################
+Exception handling keyboard summary and various possible compile time errors:
+#############################################################################
+
+Exception handling keyboard summary:
+-----------------------------------
+
+- try → To maintain Risky cate
+- catch → To maintain handling code
+- finally → To maintain Clean Up code
+- throw → To hand-over our creakd exception Object to the JVM manually
+- throws → To delegate responsibility of exception handling to the Caller
+
+various possible compile-time errors in Exception handling:
+----------------------------------------------------------
+
+- try without catch or finally
+- Catch without try
+- finlly without try
+- unreported exceptin xxx; must be caught or declared to be thrown
+- exception XXx is never thrown in body of corresponding try statement
+- exceptia Xxx has already been caught
+- Unreachable Statement
+- incompatible types: Test Cannot be converted to Throwable
+
+################################################
+Difference between final, finally and finalize: important for interview
+################################################
+
+Final:
+------
+- It is access modifier
+- It is applicable for
+   class 
+   method
+   variable
+
+- If class declare as a final we can't create it's child class, so we can't extend the speciality of this class means inheritence is not applicable.
+- If method declare as final we can't overide in child class
+- If variable is declare as final then we can't change it's value
+
+Finally:
+-------
+- It is a block associated with try-catch
+  try
+{
+}
+catch(XxX e)
+{
+}
+finally
+{
+}
+- Inside finally we have to maintain cleanup code or resource deallocation code so, the main purpose of finally block is maintain cleanup code.
+- finally block is executed always whether exception raised or not raised, handle or not handle in anycase finally will be executed.
+- finally block is meant for try block open resource cleanup activity
+
+Finalize():
+----------
+- It is a method associated with garbage collector
+- Just before destroying an object garbage collector called finalize to perform cleanup activity
+- finalize method meant for object related cleanup activity
+
+#######################################
+customized or user defined exceptions: important for interview
+#######################################
+
+- The exception which are defined explicitly by the programmer to meet the programming requirement those type of exception are called
+  cusotmized or user(programmer) defined exception
+
+     withdraw(double amount)
+     {
+     if (amount > balance)
+     {
+     throw new InsufficientFundExceptin ();
+     }}
+
+How to define and use customized or user defined exceptions:
+------------------------------------------------------------
+
+- Every exception in java should be child class of Throwable either directly or indirectly
+- you can define your own exception class
+
+Example:  (run in eclipse)
+--------
+class TooYoungException extends RuntimeException // recomended to take RuntimeException
+{
+TooYoungException (String msg)
+{
+super (msg) ;
+}
+}
+class TooOldException extends RuntimeException
+{
+TooOldException (String msg)
+{
+super (msg) ;
+}
+}
+
+class Test
+{
+public static void main(String[] args)
+{
+int age=Integer.parseInt(args[0]); // get age from command prompt
+if (age>60)
+{
+throw new TooYoungException("Please wait some more time get best match soon!!!");
+}
+
+else if(age<18)
+{
+throw new TooOldException ("Your age is already crossed manage, no chance of getting marriage!!!");
+}
+
+else
+{
+System. out println("Thanks for Registration, You will get details by email!!!");
+}
+}
+}
+
+importan point:--
+--------------
+
+- throw keyword best suitable for customized exception not for pre-defined exception. 
+  To explicitly signal your custom error when business rules aren’t met.
+
+- need of super (msg), to make description to Throwable class, so from the Throwable class printStackTrace() method default exception 
+  handler can get the description desplay to the console
+   TooYoungException -> RE -> Exception -> Throwable -> printStackTrace()
+
+- Why super(msg)?
+  It passes your custom message up to Throwable, so methods like printStackTrace() and getMessage() include it.
+
+- why extends RuntimeException-> I want to make our customized exception unchecked exception, not checked exception 
+
+interview question:
+------------------
+
+1. Basic Definition
+
+Q: What is a user‑defined exception in Java, and why would you create one?
+
+A: An exception class you define yourself—useful for representing application‑specific error conditions (e.g., business rule violations).
+
+2. Hierarchy & Choice
+
+Q: Which class should you extend when creating a custom exception, and what’s the difference between extending Exception vs. RuntimeException?
+
+A: Extend RuntimeException for unchecked (optional handling) or Exception for checked (forces callers to handle).
+
+3. Constructor Design
+
+Q: Why is it important to call super(message) in your custom exception’s constructor?
+
+A: So the message propagates to Throwable and appears in methods like getMessage() and printStackTrace().
+
+4. Throwing vs. Declaring
+
+Q: When you throw new MyException(), do you need to declare it in the method’s throws clause?
+
+A: Only if it extends Exception (checked). Unchecked (RuntimeException) need not be declared.
+
+5. Best Practices
+
+Q: In what scenarios would you choose a checked custom exception over an unchecked one?
+
+A: When you want to force calling code to handle the condition (e.g., mandatory business validations).
+
+6. Error Handling Strategy
+
+Q: Should you catch your own custom exception immediately after you throw it? Why or why not?
+
+A: Generally no—you throw to signal the error up the stack. Catching immediately defeats the purpose unless you’re translating it to another type or performing cleanup.
+
+7. Performance Considerations
+
+Q: What performance impact do exceptions have, and how does that influence your design of custom exceptions?
+
+A: Throwing is expensive. Avoid using exceptions for regular control flow; use them only for truly exceptional conditions.
+
+8. Logging and Monitoring
+
+Q: How would you integrate logging when a custom exception is thrown?
+
+A: Log the exception (e.g., using SLF4J) in a centralized catch block or with a global exception handler rather than every throw site.
+
+9. API Design
+
+Q: You’re designing a public API—would you expose custom exceptions in method signatures? Why or why not?
+
+A: Yes for checked ones (to document expected failures), but keep the exception hierarchy minimal and use meaningful exception types.
+
+10. Migration and Maintenance
+
+Q: If you later need to change your custom exception’s hierarchy or semantics, how do you minimize breaking changes for callers?
+
+A: Use backward‑compatible inheritance; deprecate old exception types; avoid removing declared exceptions without replacement.
+
+#######################
+top-10 exceptions: for interview purpose also: (run all in eclipse by own)
+#######################
+
+(1). ArrayIndexOutOfBoundsException:
+------------------------------------
+
+- It is unchecked exception
+- When we are trying to access array element with out of range inddex then we will get ArrayIndexOutOfBoundsException.
+
+ Example:
+ -------
+int [] = new int [10]
+
+sop (a [0]); //valid
+sop (a [9]); //valid
+sop (a [100]); //invalid
+sop (a [-100]); //invalid
+
+Interview Q: What’s the difference between ArrayIndexOutOfBoundsException and IndexOutOfBoundsException?
+
+(2). NullPointerException:
+-------------------------
+
+- It is unchecked Exception
+- when we are trying to perform any operation under NULL then we are get NullPointerException
+
+Example:
+-------
+String s = "sonal"
+sop(s.length());
+ o/p = 5
+-------
+string s = null;
+sop(s.length());
+ o/p = NPE
+
+Interview Q: How can you avoid NullPointerException in Java 8+?
+
+(3). StackOverFlowError:
+-----------------------
+
+- It is unchecked exception
+- If recursive method called is there then we get StackOverFlowError
+
+Example:
+-------
+class Test{
+public static void m1(){
+m2():
+}
+public static void m2(){
+m1():
+}
+psvm(String[] args){
+m1();
+}
+
+Interview Q: How do you prevent or detect stack overflows in recursive algorithms?
+
+(3). ClassCastException:
+-----------------------
+
+- it is unchecked exception
+- if you are facing any problem while performing type casting if JVM faces any problem then it will git CCE
+
+Exampel:
+-------
+String s = new String ("sonal");
+Object o = (Object)s; // it is valid
+-----
+Object o = new Object();
+String s = (String)o; // RE, because when we are trying to typecast parent object to child type we get CCE
+
+Interview Q: How can instanceof help avoid ClassCastException?
+
+(4). NoClassDefFoundError:
+--------------------------
+
+- it is Unchecked
+- Whenever JVM required any dot class file at runtime, that dot class file is not available then we will get NoClassDefFoundError.
+
+Example:
+--------
+class Rani{
+}
+class Raju{
+psvm(String[] a){ 
+Rani r = new Rani();
+}}
+  
+nterview Q: Difference between ClassNotFoundException and NoClassDefFoundError?
+
+(6). ExceptionInInitializeError:
+-------------------------------
+
+- it is Unchecked
+- while performing static variable initialization and static block execution if JVM faces any problem then we are get ExceptioninInitializerError
+
+Example:
+-------
+class Test{
+static int x= 10/0;
+psvm(String [] a){
+}}
+o/p = RE:
+------
+class Test{
+static
+{
+String s = null;
+sop(s.length());
+}
+psvm(string[] args){
+}}
+o/p= RE:
+
+Interview Q: When would you see ExceptionInInitializerError vs. NoClassDefFoundError?
+
+(7). IllegalArgumentException:
+-----------------------------
+
+- It is unchecked exception
+- When we are calling a method with illegal argument than we get IllegalArgumentException
+
+Example:
+-------
+class Test{
+psvm(String[] args){
+Thread t = new Thread();
+t.setPriority(10);// here run
+t.setPriority(100);// here not run
+}}
+
+Interview Q: How and why would you use Objects.requireNonNull() instead of throwing IllegalArgumentException?
+
+(8). NumberFormatException:
+--------------------------
+
+- it is unchecked exception
+- Whenever we are tring to convert string to the number but string is not  representing the number then we get number format exception
+
+Example:
+-------
+class Test{
+psvm(String[] args){
+int i = Integer.parseInt("10"); // here run 
+int i = Integer.parseInt("ten"); // here not run RE:
+
+Interview Q: How can you validate input to avoid NumberFormatException?
+
+(9). IllegalStateException:
+--------------------------
+
+- It is unchecked exception
+- If you are calling a method at wrong time than we will get IllegalStateException
+
+Example:
+-------
+class Test{
+psvm(String[] args){
+Thread t = new Thread();
+t.start(); // here run
+t.start(); RE: , because you restart again 
+------
+
+import java.util.*;
+class Test
+public static void main(String[] args)
+ArrayList<String> l = new ArrayList‹String>();
+1. add("A");
+1. add ("B");
+1. add ("C");
+Iterator itr= l. iterator();
+while(itr.hasNext())
+{
+//Object obj=itr.next();
+itr.remove ();
+}
+//System.out.println(l);
+}}
+o/p:RE
+
+Interview Q: What’s the difference between IllegalArgumentException and IllegalStateException?
+
+(10). AssertionError:
+--------------------
+
+- It is unchecked
+- when assertion error will be raised  if assert  statement failed then we get Assertion error
+
+class{
+psvm(String[] args){
+int x=10;
+;;;;;;;;
+assert(x>10); //program is run but this statement is execute
+}}
+
+Interview Q: When and how should you use assert in production code?
+
+
+#########################
+1.7 version enhancement
+     - try with Resources
+     - multi-catch block
+#########################
+
+(1). Try with Resources:
+-----------------------
+
+1.6 version
+-----------
+
+BufferedReader br = null;
+try
+{
+br = new Br(new FileReader ("input.text"));
+// based on our requirement use br to read data
+}
+
+catch(IoException e)
+{
+//  handle I/O error
+}
+
+finally
+{
+if(br != null)
+{
+br.close();
+}}
+
+problem:
+-------
+- complexity of programing increasing
+- length of the code increase and readability down
+
+
+1.7 version
+-----------
+
+try(BufferedReader br = new Br (new FileReader ("insert.txt")))
+{
+  use br on user requirement.once control reaches end of the try block
+  automatically br will be closed. we are not required to close explicitly
+}
+catch(IoException e)
+{
+//Hndling code
+}
+
+try(r)<-- r means resources
+{
+}
+Advantage:
+---------
+- complexity of pragraming decreasing
+- length of the code down and readibility up
+
+NOTE:- There is no need to write finally block means no need to close explicitly.
+-----
+
+Important conclusion ablut Try with Resources:
+---------------------------------------------
+
+(1). We can take any number of resources but all resources seperated with semicolon(;).
+
+   try(R1 ; R2 ; R3)
+    {
+    }
+
+         auto closeable                auto closeable
+          |                              |
+         -|-                            -|-
+  try(FR fr = new FR ("input.txt") ; PW pw = new PW ("input.txt")) 
+      ------|--------------------    -----------|----------------
+            |                                   |
+         1st Resource                        2nd Resource
+
+
+(2). Whenever Resource we are using in part of try block All the Resources should be autocloseable
+
+     Those class which are implemented is called autocloseable.
+
+       java.lang autocloseable(I) <-- 1.7 version // I means interface
+       public void close() thorws Exception    
+ 
+(3). All Resource reference variable are implicitly final we cannot perform reassignment insight a try block
+
+   Example:
+   --------
+             try(FR  fr = new FR ("input.txt"))
+             {
+             }   O/P= here it run, because in this no assign any reference variable
+
+            --------
+              try(FR  fr = new FR ("input.txt"))
+             {
+                fr = new FR("abc.txt")
+             }   
+                O/P= here not run, because assign new reference variable
+
+(4). 1.6 version
+     -----------
+     try{
+     }
+     catch(){
+     }
+     finally{
+     }
+
+     1.7 version
+     -----------
+     try(R){
+     }
+
+- means until 1.6 you must write try with catch and finally but in 1.7 no need to write catch and finally
+
+(5). 
+  
+ 1.7 version
+ -----------
+ FR  fr = new FR ("input.txt");
+  try(FR)
+  {
+  }  // not run
+
+-----
+ try(FR  fr = new FR ("input.txt"))
+  {
+  }  // it run
+
+ 1.9 version
+ -----------
+
+FR  fr = new FR ("input.txt");
+PR  pw = new PR ("abc.txt");
+
+ try(fr ; pw)
+ {
+ }   // it run
+
+- in 1.7 version already declared Resource you cannot use
+
+- but in 1.9 version already declared Resource you can use
+
+
+(2). multi-catch block:
+---------------------
+- single catch block handle different type of exception
+
+1.6 version
+-----------
+
+try
+{
+}
+catch(AE e)
+{
+e.printStackTrace(); // same handling code
+}
+catch(CCE e)
+{
+e.printStackTrace(); // same handling code
+}
+catch(NPE e)
+{
+sop(e.getMessage); // same handling code
+}
+catch(IO e)
+{
+sop(e,getMessage); // same handling code
+}
+
+1.7 version
+-----------
+
+try
+{
+}
+catch(AE | NPE e)
+{
+e.printStackTrace(); // same handling code
+}
+catch(CCE | IO e)
+{
+sop(e,getMessage); // same handling code
+}
+
+- Handling code are same we write like this, advantage of redability length of code decrease
+
+Example:
+-------
+import java.io.*;
+class Test
+{
+public static void main(String[] args) throws Exception
+try
+{
+System.out.println(10/0);
+String s = null;
+System.out.println(s.length());
+}
+catch (ArithmeticException | NullPointerException e)
+System.out.println(e);
+}
+}} // it run
+------------
+
+import java.io.*;
+class Test
+{
+public static void main(String[] args) throws Exception
+try
+{
+System.out.println(10/0);
+String s = null;
+System.out.println(s.length());
+}
+catch (ArithmeticException | Exception e)
+System.out.println(e);
+}
+}}  // it not run because in this one is parent exception and one is chile exception
+       so in multi-catch not any relation perform 
+
+Q: “Why do we prefer try‑with‑resources over a traditional try‑catch‑finally, and how does multi-catch improve exception handling?”
+
+A:
+Try‑with‑resources automatically closes resources (any AutoCloseable), reducing boilerplate and preventing leaks without an explicit finally.
+
+Multi‑catch reduces duplicate code when handling multiple exceptions the same way, improving readability and maintainability.
+
+######################################################
+Exception Propogation and Re throwing and Exception: Important for interview also:
+######################################################
+
+Exception propogation:
+----------------------
+
+- propogating exception from one method to another method
+
+- inside a method exception raised and this method not handle the exception now exception will be
+  propogated to caller method, now caller is responsible to handle the exception this word is called 
+  exception propogation
+
+m2()
+{
+  //here exception raised
+}
+------
+m1()
+{    
+m2(); // handle exception
+}
+
+Example:
+--------
+public class PropagationDemo {
+
+    public static void m2() {
+        // Risky code – no try-catch here
+        System.out.println(10 / 0);  // ArithmeticException
+    }
+
+    public static void m1() {
+        m2();  // Exception from m2 propagates here
+    }
+
+    public static void main(String[] args) {
+        try {
+            m1();  // m1 propagates exception to main
+        } catch (ArithmeticException e) {
+            System.err.println("Handled in main: " + e);
+        }
+    }
+}
+
+m2() throws ArithmeticException.
+
+No catch in m2(), so exception moves to m1().
+
+No catch in m1(), so exception moves to main().
+
+main() catches and handles it.
+
+
+Re throwing and Exception:
+--------------------------
+- converting one exception type to another exception type.
+- Translate low‑level exceptions into high‑level ones.
+- Add context or wrap in a custom exception.
+
+try
+{
+sop(10/0);
+}
+catch(AE e)
+{
+throw NPE ();
+}
+
+Example:
+--------
+
+public class RethrowDemo {
+
+    public static void risky() {
+        try {
+            System.out.println(10 / 0);  // ArithmeticException
+        } catch (ArithmeticException e) {
+            // Wrap in a different exception
+            throw new IllegalStateException("Divide-by-zero occurred", e);
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            risky();
+        } catch (IllegalStateException e) {
+            System.err.println("Caught in main: " + e.getMessage());
+            e.getCause().printStackTrace();  // Original ArithmeticException
+        }
+    }
+}
+
+Catch in risky(): Converts ArithmeticException into IllegalStateException.
+
+main(): Handles the higher‑level exception, but can still inspect the original via e.getCause().
+
+🔑 Interview‑Level Questions:
+----------------------------
+
+1. Propagation Mechanics
+
+Q: How does Java determine where to look for a matching catch when an exception is thrown?
+
+A: It walks up the call stack method by method until it finds a catch whose parameter matches the thrown exception type.
+
+2. Checked vs Unchecked Propagation
+
+Q: Do you need to declare unchecked exceptions in method signatures when they propagate?
+
+A: No—only checked exceptions must be declared or caught; unchecked exceptions propagate freely.
+
+3. Rethrowing Best Practices
+
+Q: Why would you wrap an exception instead of simply rethrowing the original?
+
+A: To provide higher‑level context, to abstract low‑level details, or to convert checked exceptions into unchecked ones if desired.
+
+4. Stack Trace Preservation
+
+Q: When rethrowing, how do you preserve the original stack trace?
+
+A: By passing the original exception as the “cause” when constructing the new exception:
+
+throw new MyException("Context", originalException);
+
+5. Performance Considerations
+
+Q: Is it expensive to catch and rethrow exceptions?
+
+A: Throwing an exception is relatively costly; avoid using exceptions for normal control flow but rethrowing for genuine error translation is acceptable.
+
+#####################################################################################################################################################################
+
+

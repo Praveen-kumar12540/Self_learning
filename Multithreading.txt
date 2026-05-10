@@ -1,0 +1,2288 @@
+Multithreading_2-------->Project name in eclipse
+1===sequentil --------------------------> This is Package
+    (SequentialExecutionDemo)----------------------------------> This is class
+2===basic multithreading
+    (RunnableThreadExample,
+     ExtendThreadExample,
+     join method()JoinThreadExample.,
+     DaemonUserThreadDemo,
+     ThreadPriorityExample)
+3===ThreadSynchronisation
+    (SynchronisationDemo,
+     LockWithCustomObjects,
+     WaitandNotifyDemo,
+     ProducerConsumer,
+4===ExecutorService
+    (SingleThreadExecutorDemo,
+     FixedThreadPoolDemo,
+     CachedThreadPoolDemo,
+     ScheduledThreadPool,
+     CpuIntesiveTask,(comes under ideal pool size topic and ideal pool size topic comes in ExecutorService)
+     IOIntesiveTask,(comes under ideal pool size topic and ideal pool size topic comes in ExecutorService)
+     CallableDemo(callable and Future both)
+5===ConcurrentCollections
+    (SynchronisedCollections,
+     Restaurent,(comes in LatchCountDown topic)
+     BlockingQueueDemo,(comes under Blocking Queue topic)(practice more on rest of major implementation, and methods ,I only practice on ArrayList)
+     ConcurrentHashMap_ImplenentationExample,
+     CurrentCache,
+     MultiStageTour,(comes under Cyclic Barrier topic)
+     ExchangerDemo,(comes under Exchanger topic)
+     COWAdemo,(comes under Copy On Write Array(COWA))
+6===LOCKS
+    (ConditionDemo,
+     ReentrantLockDemo,
+     ReadWriteLockDemo(comes under Read Write Lock topic)
+7===otherConcepts
+    (VolatileKeyboardDemo,
+     DeadLockDemo,
+     AtomicVariable,(atomic variable ke some operation(method) ko run krna hai by itself)
+     SemaphoreDemo(comes under Semaphore topic)
+8===Fork Join
+    (SearchOccurrenceTask,(comes under Fork Join topic(This is a Recursive Task))
+     WorkLoadSplitter(comes under Fork Join topic (This is a Recursive Action))
+-------------------
+⭐️ Contents ⭐️
+Instructor & Course Introduction
+Introduction to Multithreading
+What's sequential Execution
+Creating threads using Runnable interface
+Creating threads using Thread class
+Difference between two approaches of creating threads
+Join method in Java
+What are Daemon Threads?
+What is Thread priority?
+What are synchronised blocks?
+Problems of using synchronised blocks
+Wait & Notify
+Producer & Consumer using wait & notify
+Introducing Executor Service
+Single Thread Executor
+Fixed Thread Pool Executor
+Cached Thread Pool Executor
+Scheduled Thread Pool Executor
+What's the Ideal Pool size?
+Callable & Future   
+Introducing synchronised collections
+Countdown latch
+Blocking Queue
+Concurrent Map
+Cyclic Barrier
+Exchanger
+Copy on write array
+Why do we need Locks?
+Condition on Locks
+Reentrant Locks
+Read Write Locks
+Visibility Problem in Java
+Deadlocks in Java
+What are Atomic Variables?
+What are Semaphores?
+What is Mutex?
+What is ForkJoinPool
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+###############
+Multithreading:
+###############
+
+Multithreading is the ability of cpu to perform different tasks concurrently.
+
+concurrency vs Parallelism:
+---------------------------
+concurrency and parallelism are both concepts are related to executing multiple task, but they have distinct meaning and uses.
+
+concurrency: 
+------------
+- What it means: it doing multiple thing by switching between task
+
+How it works: 
+- it might not do everything at the exact same time but jumps back and forth so it like it.
+- it's like a single worker handling multiple task by switching between them quickly, giving the appearance that all task are progressing at once. 
+- concurrency is like juggling task and quickly switching bewteen them.
+- concurrncy means one person switching between tasks.
+Example- Example: Imagine one chef cooking three different dishes by moving between 
+  them—adding spices to one, stirring another, then flipping something on the grill.
+                           or
+- A single-core cpu running multiple programs by time-slicing, switching between them so each program makes progress in small steps.
+
+Parallelism:
+------------
+- What it means: Doing multiple things exactly at the same time.
+
+How it works: 
+- need multiple resource (like cpu) so each task can run on its own.
+- Parallelism is like having multiple people or processor working on task simultaneously.
+- Example- Imagine theree chefs, each cooking on dish at the same time. each chef focuses on just on dish, so it's faster.
+                            or
+- A multi-core processor where each core is executing a different task at the same moment, achieving true parallel execution.
+ 
+Summary:
+--------
+- concurrency is about managing multiple task to maximize resource use and responsiveness.
+- Parallelism is about achieving faster results by executing multiple tasks sumultaneously.
+
+- In practice, concurrency can often be achieved without parallelism (such as on a single-core cpu), but parallelism generally implies concurrency, 
+  as it involves managing multiple tasks or computations.
+
+
+Process and Thread:
+-------------------
+
+Process:
+--------
+- it is an instance of program execution. when you enter an application it's a process. The OS assign it's own stack and Heap area memory
+
+Thread:
+-------
+- It is a light weight process.it is a unit of execution within a given program. A single process may contain multiple thread, Each threads in the
+  process share the memory and resource.
+- In Java, a thread can be created and run in two ways: by using the Runnable interface or by extending the Thread class
+
+Using Runnable:
+- It's more flexible because you can use the same Runnable instance with different Thread objects.
+- It allows your class to extend something else (since Runnable is just an interface, your class can extend another class).
+- It's ideal for sharing the same task between multiple threads.
+
+Extending Thread:
+- It's simpler, but less flexible, since the class is forced to extend Thread, preventing you from extending other classes.
+- It’s a more straightforward approach when you don’t need to implement other behavior or need only a simple thread.
+
+Using Lambdas (If Using Runnable):
+- If you're working with Java 8 or later, you can also use lambda expressions to define the Runnable task concisely:
+- The lambda expression () -> { ... } provides the body of run() directly.
+- new Runnable() { public void run() { ... } } can be replaced by () -> { ... },
+
+ImpLementing Runnable Vs Extending Thread class:
+
+which approach is better?
+
+• If we extend Thread then we can't extend any other class, usually a big disadvantage.
+
+  However, a class may implement more than one interface, so while using Implements Runnable approach there is no
+  restriction to extension of class now or in the future.
+
+
+Time Slicing Algorithm:
+-----------------------
+Let's imagine with have multiple threads, n threads. Associated with a process.
+Somehow the cpu has to ensure all thease threads are given a chance to execute.
+One such approach is to use Time Slicing Algorithm.
+
+usage time for the cpu is shared among different threads.(सीपीयू के उपयोग का समय विभिन्न थ्रेड्स के बीच साझा किया जाता है।).
+
+Sharing is Time Slicing-
+like, 
+ [T1]  [T2]  [T1]  [T1]  [T2] --> Thread 1
+                                                  {{T1 , T2}CPU}
+   (T2)  (T1)  (T2)  --> Thread 2
+
+
+- see, let's T1 assign to the cpu after that T1 take break then,
+             T2 assign to the cpu then,
+              T1 then,
+                T2 and so on..
+             so both are going to inside CPU without sharing and bother it goes parallel.
+             so in such kind of setup we acheive parallel processing.
+
+
+   [Thread 1]------->{Cpu 1}
+   (Thread 1)------->{CPU 2}
+- CPU should be change like processor, Hardware
+  that's why such kind of setup we acheive parallel processing.
+
+Pros and Cons of Multithreading ->
+Pros:
+- We can build Responsive Application
+- Better resource utilization
+- Better performance Application
+
+Cons:
+- Synchronization is tricky
+- Difficult to desigh and test Multithreading apps
+- Threads context switch is expensive
+
+Thread life cycle:
+------------------
+1. New state:
+
+- Every Thread is in this state until we call start() on it
+- A thread is in the new state after being created using the Thread class or Runnable interface but before the start() method is called.
+- The thread remains inactive and does not perform any task until start() is invoked.
+
+2. Active state:
+
+- A thread enters the active state when the start() method is called.
+- This state has two substates:
+> Runnable: The thread is ready to run but is waiting for CPU availability to execute.
+> Running:  The thread is currently being executed by the CPU. The thread scheduler decides which thread gets CPU time based on priority and other factors.
+
+3. Blocked/Waiting/Timed Waiting State:
+
+- A thread is in this state when it is unable to proceed because it is waiting for another thread or resource. There are three variations:
+> Blocked: Waiting to acquire a lock or resource.
+> Waiting: Waiting indefinitely for another thread to signal or notify it (e.g., via wait() method).
+> Timed Waiting: Waiting for a specified amount of time before it resumes automatically (e.g., via sleep(), join(timeout), or wait(timeout) methods).
+
+4. Terminated:
+
+- A thread enters the terminated state when its run() method completes execution, or it is explicitly stopped.
+- The thread is no longer active and cannot be restarted.
+
+
+Daemon and User Threads:
+------------------------
+- one the basis of surface of execution, threads can be of two types
+
+1. Daemon Threads= (Daemon Thread run in background):
+-----------------------------------------------------
+- Daemon threads are low-priority threads that provide background services to support user threads, such as garbage collection and monitoring.
+- Purpose: Daemon threads are used for tasks that don’t need to complete before the program exits. 
+  They are used for background tasks like cleanup, memory management, and resource management.
+- Termination: Daemon threads terminate immediately when all user threads have completed, and the JVM shuts down, 
+  even if the daemon threads have not completed their work.
+
+2.User Threads= (user Thread is in active Thread):
+--------------------------------------------------
+- User threads are high-priority threads that perform the main tasks of the application
+- Purpose: User threads are designed for tasks that should continue until their work is done. For example, 
+  handling user requests, performing calculations, processing files, etc.
+- Termination: The JVM will wait for all user threads to complete before shutting down. If any user thread is still running,
+  the JVM will stay active.
+
+- When a java program starts the main Thread (main() method thread) starts running immediately. We can start child threads
+  from the main thread. The main thread is the last thread to finish execution in normal circumstances, because it has to 
+  perform various shoutdown operation.
+
+- Daemon threads are intented to be helper threads which can run in background and are of low priority. Eg Gc thread
+- Daemon thread are terminated by the JVM when all other user threads are terminated (done with their execition)
+- so, under normal circumstances, user threads are allowed to terminate once they are done with their execution, however,
+  the daemon threads are shoutdown by JVM once all the other thread are done executing.  
+
+
+Thread Priority:
+----------------
+- In java, each thread is assigned a priority that helps determine the order in which thread are scheduled for execution.
+  Thread priorities are represented by integers ranging from MIN_PRIORITY (1) to MAX_PRIORITY (10), with NORM_PRIORITY (5)
+  being the default value for most thread
+
+- Key Points about Thread Priority
+Priority Levels:
+
+Thread.MIN_PRIORITY = 1 (lowest priority)
+Thread.NORM_PRIORITY = 5 (default priority)
+Thread.MAX_PRIORITY = 10 (highest priority)
+
+• Let's say there are 10 threads in runnable state, however, there is only one available CPU, so only one thread can
+  execute at a given time and others will have to wait. So who decides which thread gets to run on the CPU. This component
+  is called as Thread Scheduler.
+
+• Each thread has certain priority and under normal circumstance the thread with higher priority gets to run on the CPU
+
+• Priority value fron 1 to 10 can be assigned to any thread. 1 priority is represented as MIN_PRIORITY and 10 priority is
+  represented as MAX_PRIORITY. By default, the priority of a thread is 5, it's represented as NORM_ PRIORITY.
+
+• Threads of the same priority value are executed in FIFO manner. The thread scheduler stores the threads in a queue
+
+
+Producer and Consumer problem:
+------------------------------
+- The producer-consumer problem is a synchronosation scenerio where one or more producer thread genreate data and put it into a shared buffer,
+   while one or more consumer threads retrive or consume and process the data from the Buffer concurrently.
+
+- producer put the data in container and
+- consumer consume the data from container 
+
+- At the time when container is full producer stop the data put in container
+- At the time when container is empty consumer stop consuming the data 
+                       ===================
+                      |                   |
+                      |                   |
+  producer   =>------ |    container      | -------<= consumer
+                      |           or      |
+                      |     Buffer        |
+                       ===================
+
+
+######################
+ThreadSynchronisation:
+######################
+synchronization, LockWithCustomObjects, wait and notify and sleep and notifyall:
+--------------------------------------------------------------------------------
+
+Synchronization:
+----------------
+Definition: 
+- A mechanism in Java to control access to shared resources by multiple threads to prevent data inconsistency and race conditions.
+
+Key Features:
+- Ensures only one thread can access the critical section at a time.
+- Achieved using the synchronized keyword.
+
+Types:
+
+1. Synchronized Method: Locks the entire method.
+
+public synchronized void increment() {
+    count++;
+}
+
+2. Synchronized Block: Locks a specific section of code or object.
+
+public void increment() {
+    synchronized (this) {
+        count++;
+    }
+}
+
+- Limitations: Can lead to performance bottlenecks in high-concurrency scenarios.
+
+Lock with Custom Objects:
+-------------------------
+Definition: 
+- An alternative to synchronized blocks for more flexible thread synchronization, provided by the java.util.concurrent.locks package.
+
+Key Features:
+- Allows more granular control (e.g., tryLock, timed locks).
+- Can be unlocked in a different method or by another thread.
+- Classes: Commonly uses ReentrantLock.
+
+Example:
+
+import java.util.concurrent.locks.ReentrantLock;
+public class LockExample {
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public void safeMethod() {
+        lock.lock();
+        try {
+            // Critical section
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+
+Advantages:
+
+- Non-blocking lock acquisition using tryLock.
+- Timeout support.
+
+wait() and notify():
+--------------------
+Definition: 
+- Mechanisms to enable communication between threads, used in synchronization contexts.
+
+Key Features:
+- wait(): Makes the thread pause and release the lock, waiting for a signal (from notify() or notifyAll()).
+- notify(): Wakes up a single thread waiting on the object's monitor.
+- notifyAll(): Wakes up all threads waiting on the object's monitor.
+
+Usage:
+- Must be used within a synchronized block or method.
+
+public class WaitNotifyExample {
+    private final Object lock = new Object();
+
+    public void waitMethod() {
+        synchronized (lock) {
+            try {
+                System.out.println("Waiting...");
+                lock.wait();
+                System.out.println("Resumed");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    public void notifyMethod() {
+        synchronized (lock) {
+            System.out.println("Notifying...");
+            lock.notify();
+        }
+    }
+}
+- Common Scenarios: Producer-consumer problems.
+
+sleep():
+--------
+Definition: 
+- A method in the Thread class that pauses the execution of the current thread for a specified duration without releasing the lock.
+
+Key Features:
+- Static Method: Called on Thread class, not on objects.
+- Duration: Requires the duration in milliseconds or nanoseconds.
+- Does not release the lock if called within a synchronized block.
+
+public class SleepExample {
+    public static void main(String[] args) {
+        try {
+            System.out.println("Sleeping for 2 seconds...");
+            Thread.sleep(2000);
+            System.out.println("Woke up!");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+- Common Use: Introducing delays, pausing threads temporarily.
+
+notifyAll():
+------------
+Definition: 
+- Notifies all threads waiting on an object's monitor to wake up and resume execution.
+
+Key Features:
+- Used when multiple threads need to be resumed after a shared condition changes.
+- Must be called inside a synchronized block or method.
+
+public class NotifyAllExample {
+    private final Object lock = new Object();
+
+    public void notifyAllThreads() {
+        synchronized (lock) {
+            System.out.println("Notifying all threads...");
+            lock.notifyAll();
+        }
+    }
+}
+
+Difference from notify():
+- notify(): Wakes up one thread.
+- notifyAll(): Wakes up all waiting threads.
+
+############################
+Introducing ExecutorService:
+############################
+
+- ExecutorService is a high-level thread management framework that creates and manages a pool of reusable threads (called a Thread Pool).
+
+- Executor service helps us creating a bunch of thread, a pull of thread thus the name ThreadPoll and the thread are not killed
+  once they are done executing the task rather they are reused to execute the another task thus making use of executorservice
+  we save time needed for thread creation and making thing more efficient and managable.
+
+Without ExecutorService:    Create thread → Execute task → Destroy thread (Wasteful)
+With ExecutorService:       Create thread once → Reuse for multiple tasks → No destruction overhead
+
+Key Features of ExecutorService:
+
+Thread Pool Management:
+- ExecutorService reuses threads from a thread pool instead of creating new threads for every task.
+  This reduces the overhead of thread creation and destruction.
+
+Task Submission:
+- Supports both Runnable and Callable tasks.
+  Runnable runs without returning a result, while Callable returns a result and may throw an exception.
+
+Graceful Shutdown:
+- Provides methods to gracefully shut down the thread pool, ensuring that all submitted tasks are completed.
+
+Types of Executer Service:
+
+1 = FixedThreadPool: A fixed number of threads are created and reused.
+2 = CachedThreadPool: Dynamically adjusts the number of threads based on demand.
+3 = SingleThreadExecutor: A single-threaded executor that executes tasks sequentially.
+4 = ScheduledThreadPool: Allows scheduling tasks to execute periodically or after a delay.
+
+Key Differences:
+- Thread Lifecycle:
+  With Thread, you explicitly call start() to execute the task.
+  With ExecutorService, the thread pool automatically starts and manages threads.
+
+- Thread Reusability:
+  In Thread, each thread is created and destroyed after completing its task.
+  In ExecutorService, threads are reused, improving efficiency.
+
+- Ease of Use:
+  ExecutorService provides a simpler API for submitting tasks without worrying about starting or stopping threads explicitly.
+
+
+ideal Pool size:
+----------------
+
+it depends!
+is your task CPU is intensive?
+is your task IO is intensive?
+use a combinational approach!
+
+- The ideal pool size for a thread pool in Java depends on the type of tasks your application is performing and the resources available
+  (e.g., CPU cores, memory). There is no one-size-fits-all answer, but guidelines exist to help you determine an optimal thread pool size.
+
+
+Key Factors to Consider:
+
+1. Type of Tasks:
+
+- CPU-bound tasks:
+  Tasks that require significant CPU processing (e.g., calculations, image processing).
+  Recommendation: Use a thread pool size equal to the number of available CPU cores (or slightly less to avoid context switching overhead).
+  java code
+  Runtime.getRuntime().availableProcessors(); // Get the number of cores
+
+- I/O-bound tasks:
+  Tasks that involve waiting for external resources (e.g., file I/O, database queries, network calls).
+  Recommendation: Use a larger thread pool size (e.g., 2x or more of the available cores) because threads spend time waiting, and more threads can keep the CPU busy.
+
+2. System Resources:
+
+  CPU: Determine the number of cores using Runtime.getRuntime().availableProcessors().
+  Memory: Ensure your system has enough memory to handle the threads and their associated tasks.
+
+3. Task Characteristics:
+
+  Execution Time: Short-running tasks can benefit from a larger pool.
+  Blocking vs. Non-blocking: Blocking tasks (e.g., network or database calls) benefit from a larger pool size.
+
+Formulas for Thread Pool Size:
+
+1. For CPU-Bound Tasks:
+
+Ideal Thread Pool Size = Number of Cores
+
+Example:
+
+int cores = Runtime.getRuntime().availableProcessors();
+ExecutorService pool = Executors.newFixedThreadPool(cores);
+
+2. For I/O-Bound Tasks:
+
+Ideal Thread Pool Size = Number of Cores * (1 + Wait Time / Compute Time)
+
+Wait Time: Time spent waiting for I/O or external operations.
+Compute Time: Time spent actively processing.
+
+Example: If a task spends 50ms on computation and 150ms waiting for I/O:
+
+Ideal Thread Pool Size = 4 * (1 + 150 / 50) = 12 (for a 4-core CPU)
+
+General Recommendations:
+
+1. Small Applications:
+   CPU-bound: Use newFixedThreadPool() with availableProcessors().
+   I/O-bound: Use a slightly larger pool (e.g., 2 * availableProcessors()).
+
+2. Heavy I/O Applications:
+   Consider using newCachedThreadPool() to dynamically adjust the number of threads based on demand.
+
+3. Scheduled Tasks:
+   Use Executors.newScheduledThreadPool() for recurring tasks.
+
+4. Testing and Monitoring:
+   Start with a reasonable estimate.
+   Use monitoring tools (e.g., JVisualVM, logs) to measure thread activity, CPU usage, and bottlenecks, and adjust accordingly.
+
+Example Implementation:
+     
+public class ThreadPoolExample {
+    public static void main(String[] args) {
+        // Get the number of CPU cores
+        int cores = Runtime.getRuntime().availableProcessors();
+
+        // Ideal for CPU-bound tasks
+        ExecutorService cpuBoundPool = Executors.newFixedThreadPool(cores);
+
+        // Ideal for I/O-bound tasks
+        ExecutorService ioBoundPool = Executors.newFixedThreadPool(cores * 2);
+
+        // Submit tasks
+        for (int i = 0; i < 10; i++) {
+            cpuBoundPool.submit(() -> System.out.println("CPU Task running..."));
+            ioBoundPool.submit(() -> System.out.println("I/O Task running..."));
+        }
+
+        // Shutdown pools
+        cpuBoundPool.shutdown();
+        ioBoundPool.shutdown();
+    }
+}
+
+callable and Future:
+--------------------
+
+- how to return value from a thread
+- Callable and Future are two key interfaces in java's java.util.concurrent package, used for working with
+  multithreading, especially when tasks need to return results or handling exception
+
+1. Callable:
+
+- It's similar to Runnable, but:
+- It can return a result.
+- It can throw checked exceptions.
+- Defined in java.util.concurrent.
+
+Syntax:
+
+public interface Callable<V> {
+    V call() throws Exception;
+}
+- V: The type of the result returned by the call() method.
+
+Key Features:
+- The call() method returns a result.
+- It can throw exceptions, unlike Runnable.
+
+2. Future:
+
+- Represents the result of an asynchronous computation.
+- Used to check the status of a task, retrieve the result, or cancel it.
+
+Key Methods in Future:
+- get():           Retrieves the result (blocks if not available yet).
+- isDone():        Checks if the task is completed.
+- cancel():        Cancel the task.
+- isCancelled():   Checks if the task was canceled.
+
+Combining Callable and Future:
+- Use Callable to define tasks that return results.
+- Submit Callable tasks to an ExecutorService using submit(), which returns a Future.
+
+NOTE:
+-----
+1. When to use Callable and Future:
+-  Use Callable when you need a task to return a result or throw exceptions.
+-  Use Future to manage and retrieve the result of an asynchronous computation.
+
+2. Blocking Behavior of get():
+-  future.get() blocks the thread until the task is complete.
+
+3. Handling Multiple Tasks:
+-  For managing multiple tasks, you can use invokeAll() or invokeAny() from ExecutorService.
+
+#######################
+CONCURRENT COLLECTIONS:
+#######################
+
+Synchronized Collections in Java:
+---------------------------------
+
+- In multithreaded environments, data consistency and thread safety are critical when multiple threads access shared resources.
+  Synchronized Collection in java provide a simple way to make collections thread-safe.
+
+Key Points About Synchronized Collections:
+
+1. Thread Safety:
+- Ensures only one thread can access the collection at a time.
+- Prevents ConcurrentModificationException by synchronizing critical methods like add(), remove(), etc.
+
+2. Performance Impact:
+- Synchronized collections have low performance in high-concurrency scenarios because they block other 
+  threads when one thread is working on the collection.
+
+3. Implementation:
+- Java provides utility methods in the Collections class to wrap standard collections like List, Set, and Map with synchronized versions.
+- Most standard collections (ArrayList, HashMap, etc.) are not thread-safe by default, requiring synchronization if used in multithreaded contexts.
+
+Creating Synchronized Collections:
+
+Using Collections.synchronized() Methods
+
+- Java provides wrapper methods in the Collections class to make collections synchronized:
+
+List:
+
+List<String> synchronizedList = Collections.synchronizedList(new ArrayList<>());
+
+Set:
+
+Set<String> synchronizedSet = Collections.synchronizedSet(new HashSet<>());
+
+Map:
+
+Map<String, String> synchronizedMap = Collections.synchronizedMap(new HashMap<>());
+
+Limitations of Synchronized Collections:
+
+1. Entire Collection is Locked:
+- When one thread accesses a synchronized collection, the entire collection is locked, blocking other threads from accessing it.
+
+2. Improper Iteration:
+- Iterating over synchronized collections without explicitly synchronizing can still result in ConcurrentModificationException.
+
+Alternatives to Synchronized Collections:
+
+- For better performance and scalability in high-concurrency environments, use concurrent collections from the java.util.concurrent package:
+
+Concurrent Collections:
+- ConcurrentHashMap: Thread-safe alternative to HashMap.
+- CopyOnWriteArrayList: Thread-safe alternative to ArrayList.
+- ConcurrentLinkedQueue: Thread-safe alternative to queues.
+
+Why Use Concurrent Collections?
+- They provide better performance by using fine-grained locking or lock-free algorithms, 
+  allowing multiple threads to access different parts of the collection concurrently.
+
+When to Use Synchronized Collections:
+- Use them for simple thread-safety needs with low-concurrency scenarios.
+- For high-concurrency scenarios, prefer concurrent collections
+
+Ways to make collections thread safe:
+- Use Collections.synchronize() method
+- Use the concurrent collections which are synchronized
+
+Downsides of using the Collections.synchronized() approach:
+- Coarse grained locking
+- Limited functionality
+- No Fail Fast Iterators
+- Performance Overhead
+
+Countdown Latch:
+----------------
+
+- A CountDownLatch is a synchronization aid that allows one or more threads to wait until a set of operations performed by other threads is
+  completed. It is a part of the java.util.concurrent package and is widely used in scenarios where threads need to cordinate or wait for certain
+  precordition to be met.
+
+Key Features:
+
+1. Thread Synchronization:
+- Helps ensure that a thread waits until other threads complete specific tasks.
+
+2. One-Time Use:
+- A CountDownLatch cannot be reused once the countdown reaches zero.
+
+3. Countdown Mechanism:
+- The latch is initialized with a count.
+- Threads decrease the count using countDown() and wait using await() until the count reaches zero.
+
+Common Methods:
+
+await() -	Causes the current thread to wait until the count reaches zero.
+countDown() -	Decreases the count of the latch by 1.
+getCount() -	Returns the current count.
+
+When to Use Countdown Latch:
+
+- Waiting for multiple threads to complete tasks before proceeding.
+- Ensuring that resources are initialized before dependent threads start processing.
+- Coordinating start or end signals in complex thread workflows.
+
+Is it functionally similar to join?:
+
+> Purpose
+- CountDownLatch: Lets multiple threads wait for a specific condition (count reaching zero) before proceeding.
+- join(): Ensures the main thread waits for one or more threads to complete their execution.
+
+> Usage
+- CountDownLatch: More flexible, can handle complex synchronization involving multiple threads. Example: Waiting for 5 tasks to finish using a single latch.
+- join(): Limited to waiting for specific threads to terminate.
+
+Example: Main thread waits for thread t1 to finish using t1.join().
+
+> Key Difference
+- CountDownLatch can coordinate tasks across multiple threads, whereas join() works on individual threads only.
+
+Can we reset the count?:
+
+- No, CountDownLatch cannot be reset once created. The countdown reaches zero, and the latch becomes unusable.
+- If you need a resettable latch, consider using a CyclicBarrier, which allows the count to reset after reaching its threshold.
+
+
+Blocking Queue:
+---------------
+
+- A BlockingQueue is a specialized type of queue in java that is thread-safe and supports operations that wait for the queue to become non-empty
+  (when retrieving elements) or non-full (when adding elements). it is part of the java.util.concurrent package.
+
+Key Features of BlockingQueue:
+
+1. Thread-Safe: Operations are synchronized to ensure thread safety without requiring explicit locking.
+
+2. Blocking Operations:
+- put(): Waits if the queue is full.
+- take(): Waits if the queue is empty.
+
+3. Bounded and Unbounded Queues:
+- Bounded queues have a fixed capacity, blocking threads when full.
+- Unbounded queues grow dynamically.
+
+4. Supports Multiple Producers and Consumers: Ideal for producer-consumer problems.
+
+When to Use BlockingQueue:
+
+- Producer-Consumer Pattern: Ensures proper handoff of tasks/data between producers and consumers.
+- Task Scheduling: Helps manage task queues in thread pools.
+- Thread Coordination: Simplifies thread communication by avoiding explicit locks.
+
+Types of BlockingQueues or Major implementation:
+
+- ArrayBlockingQueue: Bounded blocking queue based on an array.
+- LinkedBlockingQueue: Optionally bounded blocking queue based on linked nodes.
+- PriorityBlockingQueue: Unbounded queue that orders elements based on their natural order or a comparator.
+- DelayQueue: Holds elements until a specific delay has expired.
+- SynchronousQueue: A blocking queue with no capacity, where each insert operation must wait for a corresponding remove operation.
+ 
+Common Methods or Blocking Queue Operations:
+
+put(E e): Inserts element, waiting if necessary.
+take(): Retrieves and removes element, waiting if empty.
+offer(E e, long timeout, TimeUnit unit): Inserts element if possible, waiting up to the timeout.
+poll(long timeout, TimeUnit unit): Retrieves element if available, waiting up to the timeout.
+peek()
+
+Advantages of BlockingQueue:
+
+- Simplifies Multithreading: Removes the need for manual synchronization.
+- Efficient Communication: Manages handoff between threads naturally.
+- Flexibility: Different implementations support various use cases (e.g., bounded, prioritized).
+- Simplifies concurrency and improves code readability.
+----------------------------------------------------------------------------------|
+Comparison with Other Queues:                                                     |
+Feature	                   Regular Queue	        BlockingQueue             |
+                                                                                  |
+Thread Safety	           Not thread-safe	        Thread-safe               |
+Blocking Behavior          No	                        Yes                       |
+Bounded/Unbounded Option   Limited implementations	Multiple implementations  |
+----------------------------------------------------------------------------------|
+
+Subtypes of BlockingQueue:
+
+1. BlockingDeque
+- A double-ended version of a BlockingQueue, allowing elements to be added or removed from both ends.
+
+Key Implementations:
+-LinkedBlockingDeque
+
+Use Cases:
+- Task prioritization: Use one end for higher-priority tasks and the other for regular tasks.
+- Complex producer-consumer patterns where multiple ends are involved.
+
+Key Methods:
+putFirst(E e) / putLast(E e): Adds an element to the front/back, waiting if necessary.
+takeFirst() / takeLast(): Retrieves and removes an element from the front/back, waiting if empty.
+
+2. TransferQueue
+- A specialized BlockingQueue where producers can wait until their elements are consumed by a consumer.
+
+Key Implementations:
+- LinkedTransferQueue
+
+Use Cases:
+- Scenarios requiring immediate handoff between producer and consumer.
+- Ideal for real-time task delivery systems.
+
+Key Methods:
+transfer(E e): Adds the element, waiting for a consumer to take it.
+tryTransfer(E e, long timeout, TimeUnit unit): Attempts to transfer the element within a time limit.
+   
+-------------------------------------------------------------------------------------------------------------------------|
+Summary Table                                                                                                            |
+Interface	Description	                    Key Use Case	                Key Methods                      |
+                                                                                                                         |
+BlockingQueue	Thread-safe, blocking queue	    General producer-consumer tasks	put(), take(), offer(), poll()   |
+BlockingDeque	Double-ended blocking queue	    Tasks with dual priorities	        putFirst(), takeLast(), etc.     |
+TransferQueue	Waits for consumers to accept 	    Real-time handoff between 	        transfer(), tryTransfer()        |
+                elements.                           producer/consumer                                                    |
+-------------------------------------------------------------------------------------------------------------------------|
+
+Concurrent Map:
+---------------
+
+- The ConcurrentMap is an interface in the java.util.concurrent package, part of java's concurrent collection framwork.
+  It provides a thread-safe implementation of the map interface, designed for highly concurrent environments. 
+
+Key Characteristics of ConcurrentMap:
+
+Thread Saftey:
+- All operations are thread-safe, and multiple threads can operate on it without needing explicit synchronisation.
+
+Non-blocking Reads:
+- Read operations are usually non-blocking, providing better performance compared to synchronized collections.
+
+Atomic Updates:
+- Supports atomic compound actions like putIfAbsent and replace.
+
+When to Use ComcurrentMap:
+- when multiple threads need to access and modify a shared map.
+- For high-performance concurrent applications where blocking should be minimized.
+- when atomicity is required for compound actions like checking and updating a value.
+-------------------------------------------------------------------------------------------------------------------------------------|
+Key Methods:                                                                                                                         |
+Method	                                             Description                                                                     |
+V putIfAbsent(K key, V value)	                     Inserts the value if the key is not already associated with a value.            |
+boolean remove(Object key, Object value)	     Removes the entry for the key only if it is currently mapped to the given value.| 
+boolean replace(K key, V oldValue, V newValue)	     Replaces the entry only if it is currently mapped to the specified value.       |
+V replace(K key, V value)	                     Replaces the entry for the key only if it is currently mapped to some value.    |
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Implementations:
+1. ConcurrentHashMap:
+- The most commonly used implementation of ConcurrentMap. It divides the map into segments to allow higher concurrency.
+
+2. ConcurrentSkipListMap:
+- A sorted, thread-safe map based on a skip list.
+- Suitable when natural ordering of keys or a custom comparator is required.
+
+3. ConcurrentLinkedHashMap:
+- Combines the features of LinkedHashMap (ordered) and thread-safety.
+- Useful for caching, as it supports features like LRU (Least Recently Used).
+
+4. ConcurrentNavigableMap:
+- Sub-interface of ConcurrentMap, adds navigational methods like headMap, tailMap.
+- ConcurrentSkipListMap is its primary implementation.
+
+Internal Implementation and Working of Concurrent Map:
+
+1. Adding an element to ConcurrentHashMap:
+
+Hashing and Determining Segment:
+- The key’s hash code determines the segment (bucket) in which the key-value pair will reside.
+Acquiring Lock:
+- Only the specific segment’s lock is acquired, minimizing the locking overhead.
+Insertion in Segment:
+- The key-value pair is inserted into the appropriate bucket within the segment.
+Releasing Lock:
+- The lock is released after the operation completes, ensuring other threads can access different segments.
+
+2. Fetching an element from ConcurrentHashMap:
+
+Hashing and Determining Segment:
+- The key’s hash code identifies the segment for retrieval.
+Acquiring Lock:
+- Read operations usually don't require locks due to a thread-safe structure, but write conflicts are handled using locks.
+Searching in Segment:
+- The key is searched within the corresponding bucket.
+Releasing Lock:
+- The lock is released (if used), ensuring other threads can perform operations.
+
+-- In conclusion, in the ConcurrentHashMap, acquiring and releasing locks is handled internally by the map.
+
+public class ConcurrentMapExample {
+    public static void main(String[] args) {
+        ConcurrentMap<String, Integer> map = new ConcurrentHashMap<>();
+
+        // Adding elements
+        map.put("One", 1);
+        map.putIfAbsent("Two", 2); // Ensures thread-safe insertion if key does not exist
+
+        // Modifying elements
+        map.replace("One", 1, 10); // Atomically replace if the current value matches
+
+        // Fetching elements
+        System.out.println("Value for 'One': " + map.get("One"));
+
+        // Removing elements
+        map.remove("Two", 2); // Removes only if key matches value
+        System.out.println("Map after removal: " + map);
+    }
+}
+
+Advantages:
+- High Concurrency: Unlike Collections.synchronizedMap, it allows multiple threads to read and write simultaneously.
+- Better Performance: Fine-grained locking improves performance in multi-threaded environments.
+- Atomic Operations: Methods like putIfAbsent, replace, and remove with conditions simplify atomic updates.
+
+Limitations:
+- No Null Keys/Values: ConcurrentHashMap does not allow null keys or values to avoid ambiguity in concurrent scenarios.
+- Iteration May Not Reflect Updates: Iterators are weakly consistent, meaning they may not show all recent updates.
+
+Usage in Real Applications:
+- Caches: Storing frequently accessed data for high-performance applications.
+- Counters: Maintaining counts of events or resources in a multi-threaded environment.
+- Thread-safe Configuration Maps: Sharing configuration settings among multiple threads.
+
+CyclicBarrier:
+--------------
+
+- A CyclicBarrier is a synchronization aid that allows a set a threads to all wait for each other to reach a common barrier point.
+  Once all threads have reached this barrier, they are released to continue their execution.
+  The "cyclic" part of the name refers to the fact that a CyclicBarrier can be reused multiplet times
+  (i.e, it is not a one-time sunchronization aid).
+
+Why use CyclicBarrier?:
+- CyclicBarrier is useful in scenarios where multiple threads are working in parallel, and you want to ensure that all threads reach
+  a certain point in their execution before continuing. This can be useful in tasks where each thread needs to do part of the work,
+  and you want to wait for all threads to complete their part before proceeding.
+
+ For example, in parallel processing or simulations where multiple threads are working on independent tasks, 
+ but they need to sync at a certain point to exchange results or move to the next phase of the computation.
+
+How Does a CyclicBarrier Work Under the Hood: (under the hood" means the internal implementation of how something works, 
+                                               especially at the code or architectural level)
+1. Barrier Setup:
+- You create a CyclicBarrier with a given number of parties (threads) that need to reach the barrier before any of them are allowed to proceed.
+
+2. Threads Wait at the Barrier:
+- Each thread calls the await() method on the barrier. This causes each thread to block until all threads have reached the barrier.
+
+3. Release:
+- Once all threads have called await(), they are all released and allowed to proceed.
+
+4. Reusability:
+- After all threads are released, the barrier can be reused for the next set of threads, making it "cyclic."
+
+Key Methods in CyclicBarrier:
+1. await(): 
+- Each thread calls this method to wait at the barrier. It blocks until the required number of threads has arrived.
+
+2. reset():
+- If the barrier is broken (i.e., if a thread is interrupted or an exception occurs), you can reset the barrier.This will
+  make it reusable again. However, note that calling reset() while threads are still waiting may lead to them throwing a BrokenBarrierException.
+
+When to Use CyclicBarrier:
+
+Parallel Algorithms:
+- When multiple threads need to work on separate portions of a task but must synchronize at certain points.
+
+Simulation: 
+- When you need to simulate scenarios where events must happen in sync (e.g., in parallel processing or simulations).
+
+Batch Processing: 
+- When tasks are divided among threads and you need to ensure that all threads finish before proceeding to the next step.
+
+Key Considerations:
+
+Exception Handling: 
+- If any thread is interrupted while waiting at the barrier, or if a BrokenBarrierException is thrown, the barrier may enter a broken state.
+
+Resetting the Barrier: 
+- The barrier can be reset using the reset() method, but it is typically done after all parties have reached the barrier and it's no longer active.
+
+
+Exchanger:
+----------
+
+- An Exchanger is a sunchronization point at which two threads can exchange objects.It is primarily used to allow two threads to 
+  exchange data or state between each other, often in a producer-consumer scenario where the two threads need to swap some data.
+
+- Exchanger in Java: The Exchanger class in java provides a way for two threads to exchange objects at a synchronization point.
+  Each thread presents an object, and they receive the other thread's object in return.
+ 
+Key Concepts of Exchanger:
+
+- Two threads interact at a point where they can swap data.
+- The Exchanger object holds the data that the threads want to exchange.
+- If both threads are ready, they swap their objects.
+- If a thread tries to exchange an object but the other thread isn't ready, the thread will block until the other thread is ready.
+
+Why and When to Use Exchangers?:
+
+Why:
+- To enable safe and efficient data exchange between two threads.
+- To synchronize two threads that need to share intermediate results during computation.
+
+When:
+- In producer-consumer scenarios where two threads exchange data directly without using a shared buffer.
+- In parallel computations, where intermediate results from one thread are required for processing by another thread.
+- In data pipelines where two threads must coordinate at certain stages.
+
+Exchanger Implementation in Java:
+
+- The Exchanger class provides two primary methods:
+
+1. exchange(T x): Waits until another thread calls the exchange method and then swaps objects.
+2. exchange(T x, long timeout, TimeUnit unit): Waits for a specified amount of time for another thread to exchange.
+- The internal implementation of Exchanger relies on Wait/Notify mechanisms and CAS (Compare-And-Swap) operations for efficient synchronization.
+--------------------------------------------------------------------------------------------------------------------------|
+Comparing Queue with Exchanger:                                                                                           |
+                                                                                                                          |
+Feature	           Exchanger	                                          Queue                                           |
+Communication	   Point-to-point (between two threads)	                  One-to-many (multiple producers/consumers)      |
+Simplicity	   Best suited for two threads exchanging data directly	  Supports multiple producers/consumers           |
+Synchronization	   Synchronous: Threads must meet to exchange	          Asynchronous: No blocking required              |
+Buffering	   No buffering, data exchanged immediately	          Buffers data between producers and consumers    |
+Exchange Type	   Symmetrical: Both threads swap data simultaneously	  Non-symmetrical: Threads push/pull independently|
+---------------------------------------------------------------------------------------------------------------------------
+
+Similarity to SynchronousQueue:
+
+- Both Exchanger and SynchronousQueue are used for direct handoff(सौंपना) between threads.
+
+Differences:
+- Exchanger allows bidirectional exchange of data between threads.
+- SynchronousQueue allows unidirectional handoff (e.g., producer gives data to consumer).
+- SynchronousQueue can be used by multiple producers and consumers, whereas Exchanger is limited to two threads.
+
+Summary:
+- Exchanger allows two threads to exchange objects.
+- Threads block until both threads are ready to exchange their objects.
+- The exchange method can be used with or without a timeout.
+- It's useful in scenarios where two threads need to synchronize and swap data.
+
+Copy On Write Array(COWA):
+--------------------------
+
+- The CopyOnWriteArrayList is a thread-sfe variant of ArrayList in java, part of the java.util.concurrent package.
+  It's particularly useful when you have a read-most scenario, where the number of reads far exceeds the number of writes.
+
+Key Characteristics:
+
+1. Thread-Safe:
+- Multiple threads can access the list concurrently without additional synchronization.
+
+2. Copy-on-Write Mechanism:
+- When the list is modified (add/remove elements), a new copy of the entire underlying array is created.
+- This ensures that reads are not blocked by writes.
+
+3. Iterators:
+- The iterator returned by CopyOnWriteArrayList does not reflect modifications made to the list after the iterator
+  was created (because it's working on a snapshot).
+
+4. Performance Trade-offs:
+- Advantage: Reads are very fast because there is no need for locks during iteration.
+- Disadvantage: Writes are costly due to the array copying.
+ 
+Why and When to Use:
+
+Why?:
+- To ensure thread safety in multi-threaded environments.
+- To provide snapshot iterators that reflect the state of the list at the time of their creation.
+
+When?:
+Read-Mostly Scenarios:
+- When there are frequent reads and infrequent writes.
+
+Use Cases:
+- Caches
+- Observer patterns where listeners are read often but added/removed infrequently.
+
+How it Works?:
+
+Thread Safety:
+- The list internally uses a copy-on-write mechanism. Any modification creates a new copy of the array, and threads reading the
+  list use the old version until the write is complete.
+
+Snapshot Iterators:
+- Iterators work on a snapshot of the array taken at the time of iterator creation, ensuring no ConcurrentModificationException.
+
+Cost of Writes:
+- Every write operation creates a new copy of the underlying array. Thus, writes are expensive, but reads remain fast since there is no locking.
+
+Comparing the Approach to Git Branching!:
+
+- Using COWA is conceptually similar to branching in Git.
+
+Snapshot Behavior:
+- COWA iterators behave like Git branches — changes made to the list (repository) after the iterator (branch) 
+  creation don’t affect the snapshot state.
+
+Copy on Modification:
+- Just as a Git branch starts as a snapshot of the code, modifying the COWA list creates a new copy, similar to making changes on a branch.
+----------------------------------------------------------------------------------------------------------------------------|
+Comparison to Other Collection Approaches:                                                                                  |
+                                                                                                                            |
+Feature	                CopyOnWriteArrayList	   Synchronized List	                ArrayList                           |
+Thread Safety	        Yes	                   Yes (manual synchronization) 	No                                  |
+Read Performance	High (no locking)	   Medium (locks required)	        High                                |
+Write Performance	Low (due to copying)	   Medium	                        High                                |
+Iterator Behavior	Snapshot	           Reflective	                        ConcurrentModificationException risk|
+-----------------------------------------------------------------------------------------------------------------------------
+
+Real-World Use Cases:
+
+Observer Patterns:
+- Managing event listeners where the list is frequently read and infrequently modified.
+
+Read-Heavy Collections:
+- Scenarios where fast reads are a priority, e.g., caches or configuration lists.
+
+######
+LOCKS:
+######
+
+- The Lock interface in java provides a more flexible framework for thread synchronization compared to the traditional synchronization
+  block. It resides in the java.util.concurrent.locks package and offers better control over locking and unlocking mechanisms.
+---------------------------------------------------------------------------------------------------------------------------------------|
+Key Concepts of Lock:                                                                                                                  |
+                                                                                                                                       |
+Feature	                   Description                                                                                                 |
+ReentrantLock	           A common implementation of the Lock interface that allows a thread to acquire the same lock multiple times. |
+Manual Lock Management	   Unlike synchronized, you explicitly acquire and release the lock.                                           |
+Try-Lock Feature	   Attempt to acquire the lock without waiting indefinitely (tryLock()).                                       |
+Interruptible Locking	   Allows a thread to be interrupted while waiting for the lock (lockInterruptibly()).                         |
+Fair Locking	           Optionally provides fairness when granting locks to threads (first-come, first-served).                     |
+---------------------------------------------------------------------------------------------------------------------------------------|
+------------------------------------------------------------------------------------------------------------|
+Basic Methods of Lock:                                                                                      |
+                                                                                     |                      |
+Method	                                Description                                                         |
+lock()	                                Acquires the lock, blocking if necessary.                           |
+tryLock()	                        Tries to acquire the lock immediately, returning true if successful.|
+tryLock(long time, TimeUnit unit)	Tries to acquire the lock within the specified time frame.          |
+lockInterruptibly()	                Acquires the lock unless the current thread is interrupted.         |
+unlock()	                        Releases the lock.                                                  |
+------------------------------------------------------------------------------------------------------------|
+
+Advantages of Lock:
+
+1. Fine-Grained Control: Offers advanced options like fairness and interruptible locking.
+2. Deadlock Prevention: Can detect and prevent deadlocks in some cases.
+3. Condition Variables: Lock works with Condition objects, enabling more sophisticated thread communication.
+
+Disadvantages:
+
+1. Boilerplate Code: Requires explicit calls to lock() and unlock().
+2. Risk of Deadlock: Improper use can still result in deadlocks.
+3. Overhead: Slightly more overhead compared to synchronized.
+
+------------------------------------------------------------------------------------------------------|
+Comparison: Lock vs. synchronized:                                                                    |
+                                                                                                      |
+Feature	              Lock	                                      synchronized                    |
+Flexibility	      High: Explicit control over locking	      Low: Implicit lock management   |
+Interruptible	      Yes, using lockInterruptibly()	              No                              |
+Fairness	      Yes (optional)	                              No                              |
+Performance	      Better in highly contended scenarios	      Better in less complex use cases|
+Condition Variables   Requires Condition objects	              Built-in with wait()/notify()   |
+------------------------------------------------------------------------------------------------------|
+Use Cases:
+
+1. When thread safety is required with advanced synchronization (e.g., interruptible locking, fairness).
+2. Complex scenarios where condition variables are needed for thread communication.
+
+Lock Conditions ->
+
+what are Conditions:
+- In java's concurrency framework, Condition are used with locks to provide a finer-grained control over thread communication.
+- they act as a replacement for the traditional wait(), notify(), and notifyAll() methods used with synchronized. 
+
+Key Features:
+
+- Bound to a Lock: A Condition must be associated with a Lock.
+- Explicit Waiting and Signaling: Threads can wait on a specific condition and be signaled when that condition changes.
+- Fine-Grained Communication: Enables more granular thread control, allowing multiple conditions for a single lock.
+
+Visualizing Conditions:
+
+Condition Variables:
+- Imagine a queue system where one condition (bufferNotFull) signals producers when space is available.
+- Another condition (bufferNotEmpty) signals consumers when data is available.
+
+How They Work:
+- await() puts the thread into a waiting state, releasing the lock temporarily.
+- signal() wakes up one or more threads waiting on that condition.
+
+            or
+
+Imagine a queue system at a coffee shop:
+- Condition 1: If the queue is full, no new customers can join (producer must wait).
+- Condition 2: If the queue is empty, the barista can't serve anyone (consumer must wait).
+These conditions coordinate the actions of the producer (customers) and consumer (barista).
+
+Example Scenario:
+
+A producer-consumer problem where a buffer needs two conditions:
+- One to signal when the buffer is not empty (notEmpty).
+- Another to signal when the buffer is not full (notFull).
+
+Key Takeaways:
+
+1. Locks and Conditions:
+- Ensures thread-safe access to the shared buffer.
+- Prevents deadlocks by properly releasing the lock in finally blocks.
+
+2. Conditions (await and signal):
+- Efficient communication between producer and consumer threads.
+- Eliminates busy-waiting.
+
+3. Thread Coordination:
+- Producer waits if the buffer is full, ensuring no overflow.
+- Consumer waits if the buffer is empty, ensuring no underflow.
+
+Reentrant Lock:
+---------------
+
+- A Reentrant Lock is a type of lock in java that allows the same thread to acquire the lock multiple times without causing a deadlock.
+  the term "reentrant" means that if a thread has already acquired a lock, it can re-enter and acquire the same lock again without being blocked.
+
+- This behavior is differnt from traditional lock, where a thread that already holds a lock cannot acquire it again until it releases it.
+
+- In java, ReentrantLock is part of the java.util.concurrent.lock package, and it implements the lock interface,
+  providing more flexible control over synchronization than the built-in synchronized block.
+
+Key Features of ReentrantLock:
+
+1. Reentrancy:
+- A thread that holds the ReentrantLock can acquire it again without getting blocked.
+- For example, if a thread locks the resource and calls a method that also requires the same lock, the thread can acquire it again.
+
+2. Explicit Locking and Unlocking:
+- Unlike synchronized blocks that automatically release the lock when a method exits, ReentrantLock requires you to manually unlock
+  the lock using the unlock() method.
+
+3. Fairness Option:
+- ReentrantLock can be created with a fairness policy, where threads acquire the lock in the order they 
+  requested it (FIFO queue). Without fairness, threads may acquire the lock in an unpredictable order.
+
+4. Try Locking:
+- ReentrantLock provides the tryLock() method that allows threads to attempt to acquire the lock without blocking. 
+  If the lock is not available, it will return false immediately.
+
+5. Interruptible Locking:
+- ReentrantLock allows a thread to interrupt a waiting thread if it’s waiting to acquire a lock. This is useful in cases where you want 
+  to avoid indefinite blocking.
+
+How does ReentrantLock work?:
+
+- Acquiring the Lock: When a thread calls lock.lock(), it acquires the lock. If another thread holds the lock, 
+  the requesting thread will be blocked until the lock is available.
+
+- Reentrancy: A thread that already holds the lock can acquire it again without being blocked.
+
+- Releasing the Lock: After completing the critical section, the thread calls lock.unlock() to release 
+  the lock and allow other threads to acquire it.
+
+When are Reentrant Locks needed?:
+
+Reentrant locks are especially useful when:
+- Nested locking: If the thread needs to acquire the same lock multiple times (i.e., in recursive methods), ReentrantLock is more useful 
+  because it allows the same thread to lock the resource repeatedly.
+
+- Complex synchronization needs: ReentrantLock provides more control over locking, allowing for features such as timed locks,
+  interruptible locks, and fairness guarantees.
+
+- Non-blocking attempts to acquire lock: The tryLock() method enables non-blocking locking attempts, which is not possible with synchronized
+
+- Fine-grained control over locking: ReentrantLock provides advanced features like tryLock(), lock fairness, interruptible lock 
+  acquisition, etc., which allow more flexibility than synchronized.
+
+Lock Fairness:
+
+- Fair Locking ensures that threads acquire the lock in the order they requested it, which helps avoid starvation 
+  (where a thread is never able to acquire the lock because other threads keep acquiring it).
+
+- Fairness ensures that the threads acquire the lock in the order they requested it (FIFO). 
+  It is an optional feature you can enable when creating the lock.
+
+- If fairness is false (default), threads are not guaranteed to acquire the lock in the order they requested it.
+
+- By default, ReentrantLock does not guarantee fairness, meaning threads may acquire the lock in a non-fair order.
+
+- You can enable fairness by passing true to the lock constructor.
+
+   Lock fairLock = new ReentrantLock(true); // true for fair lock //Fair lock (FIFO)
+
+Pros of fairness:
+- Prevents starvation, where some threads never get a chance to acquire the lock.
+
+Cons of fairness:
+- Slightly lower performance due to the additional overhead in managing the queue of threads waiting for the lock.
+
+Important Methods of ReentrantLocks:
+
+1. getHoldCount()
+- Returns the number of times the current thread has acquired the lock.
+- If a thread holds the lock once, getHoldCount() will return 1. If it enters the same lock again, it will return 2, and so on.
+- Useful for understanding how many times the thread has locked and unlocked it (reentrancy पुनः प्रवेश).
+        lock.lock();
+        System.out.println(lock.getHoldCount());  // Outputs: 1
+        lock.lock();
+        System.out.println(lock.getHoldCount());  // Outputs: 2
+        lock.unlock();
+
+2. tryLock()
+- Attempts to acquire the lock without blocking. Returns true if the lock was acquired, and false if the lock is already held by another thread.
+- Useful for non-blocking behavior or for situations where you want to try locking and perform other tasks if the lock isn't available.
+                  if (lock.tryLock()) {
+                    try {
+                    // Critical section
+                  } finally {
+                  lock.unlock();
+                   }
+                  } else {
+                 System.out.println("Lock is not available, doing other work");
+                 }
+
+3. tryLock(long timeout, TimeUnit unit)
+- Attempts to acquire the lock within a given time limit. If the lock isn't acquired within the specified time, it will return false.
+- Useful when you want to avoid indefinite blocking
+               boolean acquired = lock.tryLock(1, TimeUnit.SECONDS);
+               if (acquired) {
+               try {
+               // Critical section
+               } finally {
+                lock.unlock();
+               }
+              } else {
+               System.out.println("Lock was not acquired within the timeout");
+               }
+                         or
+       try {
+       if (lock.tryLock(2, TimeUnit.SECONDS)) {
+        // Critical section
+       } else {
+        // Lock acquisition timed out
+       }
+       } catch (InterruptedException e) {
+       e.printStackTrace();
+       }
+      
+4. tryLock() has a problem
+- The tryLock() method can have issues where it may return immediately even when the lock is still being held, 
+  leading to potential race conditions or missed opportunities for acquiring the lock.
+- No blocking: tryLock() does not block other threads and can be misleading in some cases because it doesn't tell you whether
+  the lock will be acquired or not—it simply returns false if the lock isn't available.
+- You may need to check other conditions (such as retries or backoff) to prevent race conditions or starvation.
+
+5. isHeldByCurrentThread()
+- Returns true if the current thread holds the lock, and false if it doesn't.
+          if (lock.isHeldByCurrentThread()) {
+         System.out.println("The current thread holds the lock");
+         }
+6. getQueueLength()
+- Returns the estimated number of threads waiting to acquire the lock.
+- This can help in monitoring and optimizing locking strategies to avoid thread contention(विवाद, तर्क, तकरार).
+          System.out.println("Threads waiting for lock: " + lock.getQueueLength());
+
+7. newCondition()
+- Creates a new Condition associated with the lock. Conditions are used for signaling between threads, allowing threads 
+  to wait until certain conditions are met.
+- Creates a new Condition object that can be used for thread coordination (e.g., for waiting and signaling).
+- The Condition object allows threads to wait for certain conditions to be met before continuing execution.
+                     Condition condition = lock.newCondition();
+                     lock.lock();
+                     try {
+                     while (someCondition) {
+                     condition.await();// Thread waits until signaled
+                     }
+                     } finally {
+                     lock.unlock();
+                     }
+
+Read Write Lock:
+----------------
+
+- A Read-Write Lock is a type of lock that allows multiple threads to read a resource concurrently,
+  but only one thread can write to the resource at any given time. It helps improve performance when
+  there are many readers and few writers, as readers do not block each other, but writers must acquire
+  exclusive access.
+
+- Java provides a ReadWriteLock interface and its commonly used implementation, ReentrantReadWriteLock, in the java.util.concurrent.locks package.
+
+Key Concepts:
+
+1. Read Lock (Shared Lock):
+- Multiple threads can hold the read lock at the same time.
+- It allows threads to read the shared resource concurrently.
+
+2. Write Lock (Exclusive Lock):
+- Only one thread can hold the write lock at a time.
+- The thread holding the write lock has exclusive access to the shared resource.
+- When a thread holds the write lock, no other thread can hold either the read or write lock.
+
+Use Cases:
+
+- Reading: If your application frequently reads data, but writes are rare, using a read-write lock helps maximize performance. 
+  Multiple threads can read the data simultaneously without blocking each other.
+
+- Writing: When a thread needs to write to the shared resource, it gets exclusive access to the resource, ensuring that no other 
+  threads can read or write at the same time.
+
+Important Points:
+
+- Concurrent Reads: Multiple threads can acquire the read lock simultaneously, allowing concurrent reads of the shared resource.
+
+- Exclusive Writes: When a thread acquires the write lock, no other thread (whether reading or writing) can access the shared
+  resource until the write lock is released.
+
+When to Use Read-Write Locks:
+
+- High Read-to-Write Ratio: When there are far more read operations than write operations, a read-write lock is beneficial.
+  It allows for high concurrency when reading, while still maintaining exclusive access for writes.
+
+- Data Integrity with Writes: When data integrity must be maintained, and you need to ensure no other thread can modify the 
+  data while it is being written.
+
+Lock Fairness:
+
+- A fair lock is one where threads acquire the lock in the order they requested it (FIFO order). This prevents starvation,
+  where a thread could wait indefinitely for the lock. However, the default ReentrantReadWriteLock is not fair by default.
+
+- To enable fairness, you can pass true to the constructor of ReentrantReadWriteLock
+        ReadWriteLock lock = new ReentrantReadWriteLock(true); // Fair lock
+
+
+####################################
+visibility issues in multithreading:
+####################################
+
+- In multithreading, visibility problems occur when one thread updates a shared variable, but other threads do not immediately see
+  the update. This happens because of the way modern peocessors and java's memory model handle caching.
+
+Why Does Visibility Problem Occur?:
+
+1. Thread Caching: Each thread may maintain its own local copy of shared variables in a CPU cache. 
+   Updates to these variables might not be immediately written to the main memory.
+
+2. Reordering: The Java Virtual Machine (JVM) and processors may reorder instructions for optimization, 
+   causing changes to shared variables to become visible out of order.
+
+How to Solve Visibility Issues?:
+
+1. Use the volatile Keyword:
+- Declaring a variable as volatile ensures that all threads see its latest value directly from main memory.
+
+2. Use Synchronization:
+- Synchronization ensures that changes to shared variables are visible to all threads and prevents reordering.
+
+----------------------------------------------------------------------------------------------------------------------|
+When to Use volatile vs. Synchronization?:                                                                            |
+                                                                                                                      |
+Feature	                volatile	                                synchronized                                  |
+Performance	        Lightweight; only prevents visibility issues.	Heavier; also provides mutual exclusion.      |
+Usage	                Best for flags or single variable updates.	Needed for compound actions (e.g., increment).|
+Reordering	        Prevents reordering of reads and writes.	Also prevents reordering but includes locking.|
+----------------------------------------------------------------------------------------------------------------------|
+
+Core, Register & Cache:
+
+Core: 
+- Each thread in Java is executed by a core of the CPU.
+
+Register & Cache:
+- Each thread might maintain its own local copy of shared variables in its register or CPU cache.
+- These caches may not immediately sync with main memory, causing visibility issues.
+
+Volatile Keyword To Rescue:
+The volatile keyword ensures that:
+
+1. Visibility: Changes to a volatile variable are immediately visible to all threads.
+2. Prevents Reordering: Ensures that reads and writes to the volatile variable happen in the correct order.
+
+How Does volatile Work?
+
+1. Main Memory Access:
+- When a volatile variable is updated, the change is immediately written to main memory.
+- When another thread reads the variable, it always fetches the latest value from main memory.
+
+2. No Caching:
+- Threads cannot cache volatile variables locally in registers or CPU caches.
+
+Conclusion:
+- volatile ensures visibility and prevents reordering.
+- For more complex scenarios, use synchronized or locks.
+- Visibility problems occur because threads might not immediately see updates to shared variables.
+- Use volatile for simple cases (like a flag) and synchronized for more complex cases involving multiple operations or shared resources.
+
+DeadLock ->
+
+- A deadlock is a situation in which two or more thread are blocked forever, each waiting for the other to release a resource
+  The threads form a circular dependency where each thread holds a resource and is waiting for another thread to release a resource(object)
+  that it needs, resulting in all threads being stuck in this cycle with no way to proceed.
+
+Conditions for Deadlock:
+For a deadlock to occur, the following four conditions must hold true:
+
+1. Mutual Exclusion: At least one resource is in a non-shareable mode (i.e., only one thread can access the resource at a time).
+2. Hold and Wait: A thread is holding one resource and is waiting for another resource that is currently being held by another thread.
+3. No Preemption: Resources cannot be forcibly taken away from threads holding them, they can only be released voluntarily.
+4. Circular Wait: A circular chain of threads exists, where each thread holds one resource and is waiting for the next thread
+   in the chain to release its resource.
+
+How to Prevent Deadlock:
+
+1. Avoid Nested Locks: If possible, try to avoid acquiring more than one lock at a time. If you do need multiple locks, 
+  make sure you acquire them in a consistent order across all threads.
+
+2. Use tryLock with Timeout: Instead of blocking indefinitely while waiting for a lock, use ReentrantLock with the tryLock() method,
+   which allows you to specify a timeout. If the lock cannot be acquired within the given time, you can handle the situation accordingly.
+                                               ReentrantLock lock1 = new ReentrantLock();
+                                               ReentrantLock lock2 = new ReentrantLock();
+
+                                             if (lock1.tryLock() && lock2.tryLock()) {
+                                              try {
+                                             // Critical section
+                                                  } finally {
+                                             lock1.unlock();
+                                          lock2.unlock();
+                                                  }
+                                           } else {
+                                   // Timeout or backoff logic
+                                    }
+
+3. Global Ordering of Locks
+- Ensure that all threads acquire locks in the same global order. If multiple threads always acquire locks in the same order,
+  a circular wait cannot happen.
+
+Example:
+- Always acquire lock1 before lock2.
+- If threads follow this global order, deadlock is avoided.
+
+4. Use ReentrantReadWriteLock: In scenarios where multiple threads need to read a shared resource but only one thread should write,
+   use a ReentrantReadWriteLock. This can reduce the chances of deadlock by allowing multiple threads to read concurrently.
+
+5. Use Thread-Safe Alternatives
+- In many cases, you can avoid deadlock by using high-level concurrency utilities like ExecutorService, CountDownLatch, CyclicBarrier,
+  or Semaphore, which handle synchronization for you. For example, using a ReadWriteLock allows multiple threads to read concurrently,
+  avoiding deadlocks while writing.
+
+              ReadWriteLock rwLock = new ReentrantReadWriteLock();
+              rwLock.readLock().lock(); // Acquire read lock
+              rwLock.writeLock().lock(); // Acquire write lock
+
+How to Spot Deadlocks?:
+
+1. Manual Approach
+
+In the manual approach, deadlocks can often be detected by carefully analyzing the code for the following signs:
+
+- Look for multiple synchronized blocks where different threads could be attempting to lock resources in an inconsistent order.
+- Check if there are nested synchronized blocks where one thread holds a lock and tries to acquire another lock held by another thread
+             public class DeadlockExample {
+    private static final Object lock1 = new Object();
+    private static final Object lock2 = new Object();
+
+    public static void main(String[] args) {
+        // Thread 1
+        Thread t1 = new Thread(() -> {
+            synchronized (lock1) {
+                System.out.println("Thread 1 locked lock1");
+                try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                synchronized (lock2) {
+                    System.out.println("Thread 1 locked lock2");
+                }
+            }
+        });
+
+        // Thread 2
+        Thread t2 = new Thread(() -> {
+            synchronized (lock2) {
+                System.out.println("Thread 2 locked lock2");
+                try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                synchronized (lock1) {
+                    System.out.println("Thread 2 locked lock1");
+                }
+            }
+        });
+
+        t1.start();
+        t2.start();
+    }
+}
+
+2. Programmatic Approach to Detect Deadlocks(using ThreadMXBean)
+
+- The programmatic approach involves using tools provided by the Java runtime to detect deadlocks. You can use the ThreadMXBean interface
+  to detect deadlocks programmatically.
+    
+               public static void main(String[] args) {
+		DeadLockDemo demo = new DeadLockDemo();
+		
+		new Thread(demo::workerOne,"worker one").start();
+		new Thread(demo::workerTwo, "worker two").start();
+		
+		new Thread (() ->{
+			 ThreadMXBean mxBean = ManagementFactory.getThreadMXBean(); // Get the list of deadlocked thread ID
+			 
+			 while(true) {
+				 long [] threadId = mxBean.findDeadlockedThreads();
+				 if (threadId != null) {
+					 ThreadInfo[] threadinfo = mxBean.getThreadInfo(threadId);
+					 System.out.println("Deadlock detected!");
+					 
+					 for(long threadId1 : threadId) {
+						 System.out.println("Thread with ID " + threadId1 + " in Dead Lock");
+					 }
+					 break;
+				 }
+				 try {
+				 Thread.sleep(5000);
+			 }catch(InterruptedException e) {
+				 throw new RuntimeException(e);
+			 }}
+		     }).start();
+		
+	         }}
+
+Atomic Variable:
+----------------
+
+What’s the Read-Modify-Write Cycle?:
+The read-modify-write cycle is a sequence of operations where:
+
+1. Read: A thread reads a shared variable.
+2. Modify: The thread performs some calculation or operation based on the value.
+3. Write: The thread writes the updated value back to the variable.
+
+- Problem: In a multi-threaded environment, this cycle is not atomic by default, leading to race conditions.
+- Solution: Atomic variables ensure the entire cycle is completed atomically, without interference from other threads.
+
+Atomic variable:
+
+- Atomic variable are classes in the java.util.concurrent.atomic package that provide thread-safe operation on single variables.
+  without requiring explicit synchronization. Thease are designed to handle concurrent updates efficiently in multi-threaded environment.
+
+- They internally use low-level CPU instructions (like Compare-And-Swap (CAS)) to ensure atomicity without locking.
+
+Why Use Atomic Variables?:
+
+- Thread Safety: They allow concurrent threads to safely read and write values without locks.
+- Performance: They use low-level CPU instructions (like compare-and-swap) to ensure atomicity, making them faster than synchronized blocks.
+- Simple Syntax: Provides methods for common operations like increment, decrement, and compare-and-set.
+
+Different Types of Atomic Variables or Common Atomic Classes
+
+1. AtomicInteger: Handles atomic operations on integers.
+2. AtomicLong: Handles atomic operations on long values.
+3. AtomicBoolean: Handles atomic operations on boolean values.
+4. AtomicReference<T>: Handles atomic updates on reference variables.
+
+Basic Operations of Atomic Variables:
+
+get(): Returns the current value.
+set(value): Sets a new value.
+
+compareAndSet(expected, update):
+- Compares the current value with the expected value.
+- If they match, updates the variable with the new value.
+- Returns true if the update was successful, otherwise false.
+
+getAndIncrement() / incrementAndGet():
+- Atomically increments the value by 1.
+
+getAndIncrement(): Returns the value before incrementing.
+incrementAndGet(): Returns the value after incrementing.
+
+getAndDecrement() / decrementAndGet():
+- Atomically decrements the value by 1.
+
+getAndDecrement(): Returns the value before decrementing.
+decrementAndGet(): Returns the value after decrementing.
+
+Advantages of Atomic Variables:
+
+1. No Need for Explicit Locks: Simplifies the code by removing explicit synchronized blocks.
+2. High Performance: Especially in scenarios with high contention.
+
+3. Built-in Methods:
+incrementAndGet(), decrementAndGet(): For atomic increments/decrements.
+getAndSet(value): Atomically sets a new value and returns the old value.
+compareAndSet(expected, update): Compares the current value with an expected value and sets it to a new value if they match.
+
+Limitations:
+- Limited to Specific Use Cases: Atomic variables are great for counters or simple flags but are not suitable for complex operations or
+  multiple-variable consistency.
+- No Blocking Mechanism: Atomic variables do not offer blocking features like locks.
+
+Semaphore:
+----------
+
+- A Semaphore is a synchronization aid in multithreading that restricts the number of threads accessing a shared resource at the same time.
+  It maintains a set of permits, and a thread must acquire a permit before accessing the resource. If no permits are available,
+  the thread wait until one becomes available.
+
+Key Points:
+
+1. Permits: The semaphore is initialized with a fixed number of permits. Each acquire() call reduces the
+   number of available permits, and each release() call increases it.
+
+2. Blocking and Waiting: If a thread tries to acquire a permit when none are available, it blocks until a permit is released.
+
+3. Counting Semaphore: Allows a specific number of threads to access a resource.
+
+4. Binary Semaphore: A semaphore with one permit, functioning like a mutex.
+
+Types of Semaphores:
+
+1. Counting Semaphore: General semaphores that allow multiple threads based on the permit count.
+
+2. Binary Semaphore: Acts like a mutex with a single permit.
+
+we are planing to build a small use case where making use of some third party service to scraper(कंजूस) the data
+
+How Semaphore Works:
+
+1. Initialization: A semaphore is initialized with a number of permits.
+
+2. Thread Behavior:
+- Acquire: A thread calls acquire() to decrement the permits. If permits are unavailable, the thread waits.
+- Release: A thread calls release() to increment the permits, signaling other waiting threads.
+
+Use Cases:
+
+1. Resource Pooling:
+- Database connection pools.
+- Thread pool management.
+
+2. Rate Limiting:
+- Controlling access to APIs or services.
+- Traffic Control:
+- Allowing only a certain number of threads to process at a time.
+
+Multiple Permits:
+
+- Using Semaphores with Multiple Permits
+- In scenarios like managing thread pools or rate limiting, semaphores can control access to multiple resources simultaneously.
+
+Example:
+Semaphore semaphore = new Semaphore(3, true); // 3 permits, fair order
+Up to 3 threads can hold permits simultaneously.
+The fair mode ensures FIFO ordering of threads waiting for permits.
+
+Methods of Semaphores:
+
+1. tryAcquire()
+- Attempts to acquire a permit without blocking.
+- Returns true if a permit was acquired, false otherwise.
+
+if (semaphore.tryAcquire()) {
+    System.out.println("Acquired permit");
+} else {
+    System.out.println("No permits available");
+}
+
+2. tryAcquire(timeout)
+- Waits for a specific timeout to acquire a permit. If the timeout expires, it stops waiting.
+
+if (semaphore.tryAcquire(2, TimeUnit.SECONDS)) {
+    System.out.println("Acquired permit within timeout");
+} else {
+    System.out.println("Failed to acquire permit in time");
+}
+
+3. availablePermits()
+- Returns the current number of available permits.
+
+System.out.println("Available permits: " + semaphore.availablePermits());
+
+4. new Semaphore(count, fairness)
+- Creates a semaphore with a specified number of permits and fairness policy.
+- Fairness ensures that threads acquire permits in the order they request them.
+
+Semaphore semaphore = new Semaphore(5, true); // 5 permits, fair order
+
+5. release():
+- Releases a permit, incrementing the count and allowing a waiting thread to acquire it.
+
+Advantages of Semaphores:
+- Efficient Resource Management: Prevents overloading shared resources.
+- Fairness: Guarantees thread access order if configured.
+- Flexibility: Can handle multiple threads and permits.
+
+Disadvantages:
+- Complexity: Mismanagement of permits can lead to deadlocks or thread starvation.
+- Difficult Debugging: Improper use can result in unexpected behavior.
+
+
+Mutux (Mutual Exclusion Object):
+--------------------------------
+
+- A mutux is a synchronization primitive used in multithreading programing to prevent concurrent access to shard resources.
+  It allows only one thread to access a resource or critical section at a time, ensuring mutual exclusion.
+
+- It is used to prevent race conditions in multithreaded programs.
+
+In java, the mutux behavior can be achieved through:
+
+1. synchronized Keyword: Implicit mutex.
+2. Lock Interface: Explicit mutex, typically using ReentrantLock.
+
+Key Features of Mutex:
+
+1. Ownership:
+- A mutex is "owned" by a thread once it locks it. No other thread can access the critical section until the mutex is released by the owner.
+
+2. Lock and Unlock:
+- Threads use lock() to acquire the mutex and unlock() to release it.
+
+3. Thread Safety:
+- Ensures that only one thread can execute the critical section at a time, preventing data corruption and race conditions.
+
+4. Blocking Mechanism:
+- If a thread tries to acquire a locked mutex, it is blocked until the mutex becomes available.
+
+Mutex Example Using synchronized:--->
+
+class SharedResource {
+    private int counter = 0;
+
+    public synchronized void increment() {
+        counter++;
+        System.out.println(Thread.currentThread().getName() + " incremented to: " + counter);
+    }
+}
+
+public class MutexWithSynchronized {
+    public static void main(String[] args) {
+        SharedResource resource = new SharedResource();
+
+        Runnable task = () -> {
+            for (int i = 0; i < 5; i++) {
+                resource.increment();
+            }
+        };
+
+        Thread t1 = new Thread(task, "Thread-1");
+        Thread t2 = new Thread(task, "Thread-2");
+
+        t1.start();
+        t2.start();
+    }
+}
+
+Mutex Example Using ReentrantLock:--->
+
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
+class SharedResource {
+    private int counter = 0;
+    private final Lock lock = new ReentrantLock();
+
+    public void increment() {
+        lock.lock(); // Acquire the lock
+        try {
+            counter++;
+            System.out.println(Thread.currentThread().getName() + " incremented to: " + counter);
+        } finally {
+            lock.unlock(); // Release the lock
+        }
+    }
+}
+
+public class MutexWithLock {
+    public static void main(String[] args) {
+        SharedResource resource = new SharedResource();
+
+        Runnable task = () -> {
+            for (int i = 0; i < 5; i++) {
+                resource.increment();
+            }
+        };
+
+        Thread t1 = new Thread(task, "Thread-1");
+        Thread t2 = new Thread(task, "Thread-2");
+
+        t1.start();
+        t2.start();
+    }
+}
+
+##########
+Fork Join:
+##########
+
+- The Fork/Join Framework in java is part of the java.util.concurrnt package, introduced in java 7. it is designed to help developers
+  take advantage of multi-core processoors by providing an efficient way to divide and conquer task. It breks large tasks into
+  smaller subtasks (forks), executes them concurrently, and combines (joins) their results.
+
+Differences from Executor Framework:
+
+- Task producing Subtasks: Unlike the Executor framework, tasks in Fork/Join can recursively create smaller subtasks.
+  This is essential for divide-and-conquer algorithms.
+
+- Per Thread Queueing and Work Stealing: Each thread in the Fork/Join pool has its own queue. When a thread is idle, it "steals" 
+  tasks from other busy threads, improving overall efficiency.
+
+Use of Fork Join Framework:
+
+1. Utilization of Multi-Core Processors:
+- The framework is designed to efficiently utilize modern multi-core processors by splitting tasks into smaller parts,
+  running them in parallel, and then merging the results.
+
+2. Simplified Parallelism:
+- It simplifies the process of parallel computation by automating task splitting and merging, allowing developers
+  to focus on logic rather than thread management.
+
+3. Efficient Work Stealing Algorithms:
+- The framework employs work-stealing, which ensures that idle threads pick up work from others without contention,
+  maximizing resource utilization.
+
+Fork Join Pool:
+
+Work Stealing Algorithm:
+- Threads that complete their tasks early will "steal" work from threads with larger workloads, ensuring balanced processing and 
+  avoiding idle threads.
+
+Parallelism:
+- Determines the number of threads in the Fork/Join pool. By default, it equals the number of available processors,
+  but it can be customized.
+
+Fork & Join Operations:
+- Fork: Submits a subtask for parallel execution.
+- Join: Waits for the subtask to complete and retrieves the result (if applicable).
+
+Managing Fork Join Tasks:
+- Efficient task management is essential for performance. Subtasks should not be too small (causing too many splits) or too large
+  (leading to inefficiencies). A threshold value is often used to control task splitting.
+
+Key Concepts of Fork/Join Framework:
+
+1. Divide and Conquer:
+- The task is divided into smaller subtasks until they become simple enough to execute directly (base case).
+- Each subtask can then be executed in parallel, taking full advantage of multiple processors.
+
+2. RecursiveAction and RecursiveTask:
+- RecursiveAction: Used when the task does not return a result.
+- RecursiveTask: Used when the task returns a result.
+
+3. Fork and Join:
+- fork(): Schedules a subtask for execution in a ForkJoinPool.
+- join(): Waits for the completion of a subtask and retrieves its result.
+
+4. ForkJoinPool:
+- A special thread pool that manages the worker threads for Fork/Join tasks.
+- Uses the work-stealing algorithm, where idle threads "steal" tasks from busy threads' queues to maximize resource utilization.
+
+Basic Flow of Fork/Join:
+
+1. Create a Root Task:
+- Define a task that implements RecursiveAction or RecursiveTask.
+
+2. Split the Task:
+- In the compute() method, check if the task needs to be split or if it is small enough to execute directly.
+- If splitting, create subtasks and invoke them using fork() or invokeAll().
+
+3. Execute in ForkJoinPool:
+- Submit the root task to the ForkJoinPool using invoke() or submit().
+
+Example 1: Using RecursiveAction (No Return Value):--->
+
+   import java.util.concurrent.RecursiveAction;
+   import java.util.concurrent.ForkJoinPool;
+
+    public class ForkJoinExample extends RecursiveAction {
+    private final int workload;
+
+    public ForkJoinExample(int workload) {
+        this.workload = workload;
+    }
+
+    @Override
+    protected void compute() {
+        if (workload > 10) {
+            System.out.println("Splitting workload: " + workload);
+
+            // Split into two subtasks
+            ForkJoinExample subtask1 = new ForkJoinExample(workload / 2);
+            ForkJoinExample subtask2 = new ForkJoinExample(workload - workload / 2);
+
+            invokeAll(subtask1, subtask2); // Fork and join
+        } else {
+            System.out.println("Processing workload: " + workload);
+        }
+    }
+
+    public static void main(String[] args) {
+        ForkJoinPool pool = new ForkJoinPool();
+
+        ForkJoinExample task = new ForkJoinExample(50);
+        pool.invoke(task); // Start the task
+    }
+}
+
+Example 2: Using RecursiveTask (With Return Value):--->
+
+       import java.util.concurrent.RecursiveTask;
+        import java.util.concurrent.ForkJoinPool;
+
+       public class SumTask extends RecursiveTask<Integer> {
+       private final int[] array;
+       private final int start, end;
+
+       public SumTask(int[] array, int start, int end) {
+        this.array = array;
+        this.start = start;
+        this.end = end;
+    }
+
+    @Override
+    protected Integer compute() {
+        if (end - start <= 5) { // Threshold for direct computation
+            int sum = 0;
+            for (int i = start; i <= end; i++) {
+                sum += array[i];
+            }
+            return sum;
+        } else {
+            int mid = (start + end) / 2;
+
+            // Create subtasks
+            SumTask subtask1 = new SumTask(array, start, mid);
+            SumTask subtask2 = new SumTask(array, mid + 1, end);
+
+            // Fork and join subtasks
+            subtask1.fork();
+            int rightResult = subtask2.compute();
+            int leftResult = subtask1.join();
+
+            return leftResult + rightResult;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        ForkJoinPool pool = new ForkJoinPool();
+
+        SumTask task = new SumTask(numbers, 0, numbers.length - 1);
+        int result = pool.invoke(task);
+
+        System.out.println("Sum: " + result);
+    }
+}
+
+Key Features of Fork/Join Framework:
+
+Work-Stealing Algorithm:
+- Idle threads "steal" tasks from busy threads' queues.
+- Reduces thread starvation and maximizes CPU usage.
+
+Recursive Parallelism:
+- Tasks can recursively divide themselves into subtasks.
+- Useful for divide-and-conquer algorithms like quicksort, mergesort, and parallel sum calculations.
+
+Advantages:
+
+- Efficiently utilizes multi-core processors.
+- Automatically balances the workload across threads.
+- Simplifies writing parallel programs.
+
+When to Use:
+
+- Large computations that can be split into smaller tasks.
+- Recursive problems like sorting, searching, or matrix operations.
+- Tasks that are CPU-intensive rather than I/O-bound.
+
+
+================================================================================================================================================================
+
+Assignment 
+
+Step 1: 
+
+Create a CRUD API with Spring Boot: 
+Build a simple CRUD (Create, Read, Update, Delete) API using Spring Boot. 
+Use Spring Data JPA for database interaction. 
+Implement endpoints for creating, reading, updating, and deleting entities (e.g., User, Product, Customer). 
+
+Step 2: 
+
+Authentication and Authorization: 
+Implement JWT (JSON Web Token) based authentication and authorization in a Spring Boot application. 
+Secure certain endpoints based on user roles. 
+Use Spring Security to handle authentication and authorization. 
+
+Step 3: 
+
+Asynchronous Processing: 
+Develop an endpoint that performs asynchronous processing of tasks (e.g., sending emails, generating reports) using Spring Boot's asynchronous capabilities. 
+Utilize @Async annotation and CompletableFuture for asynchronous execution. 
+
+Step 4: 
+
+Integration with External APIs: 
+Integrate your Spring Boot application with an external RESTful API (e.g., weather API, currency exchange API). 
+Implement features such as fetching data from the external API, processing responses, and displaying information in your application. 
+
+Step 5: 
+
+Testing: 
+Write unit tests and integration tests for your Spring Boot application. 
+Utilize JUnit and Mockito for unit testing, and Spring Boot's testing support for integration testing. 
+Test controllers, services, and repositories to ensure code coverage and functionality. 
+
+Step 6: 
+
+Error Handling and Validation: 
+Implement global exception handling for your Spring Boot application to handle exceptions gracefully. 
+Validate incoming requests using Spring's validation framework (@Valid, @NotBlank, etc.). 
+Customize error responses for different types of exceptions.
+
+Step 7 : 
+
+Caching:
+Integrate caching into your Spring Boot application using Spring Cache Abstraction.
+Cache frequently accessed data to improve performance (e.g., caching database queries, expensive calculations).
+
+Step 8:
+Messaging:
+
+Implement messaging using Spring Boot and Apache Kafka or RabbitMQ.
+Create producers and consumers to send and receive messages asynchronously.
+Demonstrate message publishing, consuming, and processing.
+
+Step 9: 
+Scheduled Tasks:
+
+Schedule tasks to run at specific intervals using Spring Boot's scheduling support (@Scheduled annotation).
+Develop scheduled tasks for periodic data cleanup, report generation, or any other recurring tasks.
+
+File Upload and Download:
+
+Implement file upload and download functionality in your Spring Boot application.
+Use Spring's Multipart file handling capabilities for file upload.
+Create endpoints to upload and download files (e.g., images, documents).
+
+-------------
+
+Steps to Make Your Application Multi-Threaded
+
+1. Enable Multi-threading with @Async
+•	You may have already used the @Async annotation in Step 3 for asynchronous processing. To make it multi-threaded:
+•	Configure a custom thread pool.
+•	Use @Async for methods that should run on different threads.
+2.Utilize Java's ExecutorService
+•	For tasks requiring explicit thread management, use ExecutorService for creating and managing threads.
+3.Spring Boot and CompletableFuture
+•	Use CompletableFuture for non-blocking, asynchronous computations.
+4. Parallel Streams
+•	Use Java 8+ parallel streams for parallel processing of collections.
+5. Scheduled Tasks with Thread Pools
+•	Configure scheduled tasks to use a custom thread pool.
+6. Synchronize Shared Resources
+•	If your multi-threaded code modifies shared resources, ensure thread safety using synchronization or thread-safe collections (e.g., ConcurrentHashMap).
+
+
+Steps to Verify Multi-Threaded Code
+1. Logging
+•	Add logging to indicate thread names and task details.
+•	Use Thread.currentThread().getName() to track which thread executes a specific task.
+2. Stress Testing
+•	Use tools like JMeter, Postman, or custom scripts to send multiple concurrent requests to your endpoints and monitor behavior.
+3. Profiling and Monitoring
+•	Use monitoring tools like VisualVM, JProfiler, or Datadog to observe thread activity and performance.
+•	Spring Boot’s Actuator provides thread pool metrics when integrated with Micrometer.
+4. Concurrency Testing
+•	Write unit tests using JUnit and ExecutorService to test concurrent scenarios.
+5. Debugging with Breakpoints
+•	Use IDE debugging tools to pause and inspect the state of threads during execution.
+6. Analyze Thread Dumps
+•	Generate thread dumps (jstack or IDE) to analyze active threads during execution.
+        Key Considerations for Multi-threaded Code
+•	Thread Safety: Ensure no shared resource is modified without proper synchronization.
+•	Performance: Monitor CPU and memory usage to avoid overhead.
+•	Deadlocks: Analyze code for circular dependencies in synchronized blocks.
+•	Thread Pool Management: Avoid overloading thread pools with excessive tasks.
+=================================================================================================================================================================
+
+1. Multithreaded Web Scraper
+Description: Create a web scraper that fetches data from multiple web pages simultaneously using threads. You can use a FixedThreadPoolExecutor to manage a pool of threads.
+Concepts Used: Executor Service, Thread Pools, Callable & Future, Synchronization, Blocking Queue.
+2. Bank Account Simulator with Thread Synchronization
+Description: Simulate multiple customers accessing and modifying their bank account balances concurrently. Implement synchronization using synchronized blocks or ReentrantLocks to prevent race conditions.
+Concepts Used: Synchronization, Locks, Atomic Variables, Deadlocks.
+3. Producer-Consumer Problem
+Description: Implement the classic producer-consumer problem where one thread (producer) creates data and another (consumer) processes it. Use wait() and notify() for communication between the threads.
+Concepts Used: Wait & Notify, Synchronization, Blocking Queue.
+4. Task Scheduler with Fixed and Cached Thread Pools
+Description: Build a task scheduler that manages a list of tasks and assigns them to threads based on a fixed or cached thread pool. It can accept new tasks dynamically.
+Concepts Used: Executor Service, Fixed Thread Pool Executor, Cached Thread Pool Executor.
+5. File Compression using ForkJoinPool
+Description: Create a program that compresses files or directories. Break down the task into smaller subtasks and use a ForkJoinPool to process them in parallel.
+Concepts Used: ForkJoinPool, Parallel Processing, Callable & Future.
+6. Restaurant Order System Simulation
+Description: Create a multithreaded simulation where multiple customers place orders, and multiple chefs process the orders concurrently. Handle concurrency with locks or synchronized collections.
+Concepts Used: Locks, Synchronized Collections, Blocking Queue, Semaphores.
+7. Multithreaded Chat Application
+Description: Develop a simple chat application where multiple users can send messages simultaneously. Implement threading to handle each client connection in parallel.
+Concepts Used: Executor Service, Locks, Deadlocks (if needed), Synchronization.
+8. Simple Game with Thread Management (e.g., Tic-Tac-Toe or Snake)
+Description: Implement a simple multiplayer game where players' actions are processed in parallel, using threads to handle different game components like input and rendering.
+Concepts Used: Thread Creation, Daemon Threads, Thread Priority, Synchronization.
+9. Traffic Light Simulation
+Description: Simulate a traffic light system where multiple lights change in a sequence using multithreading. Implement thread synchronization to ensure that traffic lights change in the correct order.
+Concepts Used: Executor Service, Synchronization, Locks, Thread Join.
+10. Stock Price Tracker with Real-Time Updates
+Description: Build an application that tracks multiple stock prices and updates the display in real-time. Use multiple threads to fetch data from different stock APIs concurrently.
+Concepts Used: Executor Service, Callable & Future, Synchronization, Visibility Problem.
+11. Distributed Data Processing with CyclicBarrier
+Description: Create a distributed data processing system where multiple threads process parts of a large dataset concurrently and synchronize their work using a CyclicBarrier once all threads complete a stage.
+Concepts Used: Cyclic Barrier, Executor Service, Callable & Future.
+
+How to Choose a Project
+Pick a project that aligns with your current skills and interests. Start with simpler ones like the Producer-Consumer Problem
+ or Bank Account Simulator and gradually move to more complex systems like Task Scheduler or Stock Price Tracker.
+ As you develop the project, keep experimenting with different synchronization techniques to deepen your understanding.
+
+
+
+

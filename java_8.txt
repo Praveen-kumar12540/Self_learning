@@ -1,0 +1,395 @@
+🟢 BEGINNER CODING QUESTIONS (0–1.5 Years)
+
+👉 Focus: Basic Stream + Lambda usage
+
+Find sum of all elements in a list
+Find maximum element in a list
+Find minimum element in a list
+Count total elements in a list
+Sort list in ascending order
+Sort list in descending order
+Remove duplicates from a list
+Convert List → Set using Stream
+Convert List of String → Uppercase
+Filter strings starting with "A"
+Find length of each string in list
+Join list of strings with comma
+🟡 INTERMEDIATE CODING QUESTIONS (1.5–3 Years)
+
+👉 Focus: Real Stream problems + data manipulation
+
+Find duplicate elements in a list
+Find unique elements in a list
+Find frequency of each element
+Find first repeated element
+Find first non-repeated element
+Find second highest number in list
+Find second smallest number
+Find top 3 maximum numbers
+Merge two lists and remove duplicates
+Sort list of objects by field (e.g., salary)
+Group employees by department
+Count employees in each department
+Find highest salary employee
+Find average of numbers
+Find all numbers greater than average
+Partition list into even and odd
+Find longest string in list
+Find shortest string
+Reverse each string in list
+Check if all elements satisfy a condition
+Find any element matching condition
+Convert List<Integer> → Map<Integer, Square>
+Flatten a nested list
+🔴 ADVANCED CODING QUESTIONS (3–5 Years)
+
+👉 Focus: Complex transformations + interview-level logic
+
+Find kth largest element in list
+Find kth smallest element
+Find employees with salary > average salary
+Find department with highest average salary
+Find top N highest paid employees
+Find duplicate characters in a string
+Count frequency of characters in string
+Find first non-repeating character in string
+Find longest substring without repeating characters
+Find all pairs with given sum
+Find intersection of two lists
+Find union of two lists
+Convert list into Map<key, count>
+Sort map by values
+Group words by length
+Find anagram groups
+Flatten nested object structure
+Custom sorting (multiple fields)
+Remove null values from list
+Find max occurring element
+💥 REAL INTERVIEW / SCENARIO-BASED QUESTIONS (4–5 Years)
+
+👉 These are frequently asked in product & service companies
+
+Given list of employees:
+Group by department
+Find highest salary in each department
+Find average salary per department
+Given list of transactions:
+Find total transaction amount per user
+Find top spender
+Given list of strings:
+Group anagrams
+Count words frequency
+Given list of integers:
+Find missing number
+Find repeating number
+Process large dataset:
+Remove duplicates
+Sort
+Take top N
+Given list of orders:
+Filter completed orders
+Group by status
+Calculate total revenue
+Find continuous subarray with maximum sum
+Find first duplicate in array efficiently
+Implement LRU logic using Java 8 (advanced)
+Convert list into hierarchical structure (parent-child)
+🔥 MUST-ASK TRICKY CODING QUESTIONS
+
+👉 These are VERY common
+
+Find duplicate elements using Stream
+Find second highest salary using Stream
+Find first non-repeating character
+Group employees by department
+Count frequency using Stream
+Flatten nested list
+Find even/odd using partitioning
+Sort map by value
+Find max/min using Stream
+Merge lists and remove duplicates
+
+
+============================================================================================
+
+🚀 JAVA 8 CODING ROADMAP (Step-by-Step Progression)
+🟢 LEVEL 1: BASIC STREAM FLOW (Start Here)
+
+👉 Goal: Understand how to create + process stream
+
+
+Convert_numbers_to_String
+Find sum of all elements
+Find max element
+Find min element
+Count total elements
+
+👉 🔁 Once you complete this → you understand filter + map + reduce
+
+🟡 LEVEL 2: TRANSFORMATION + SORTING
+
+👉 Goal: Learn how to transform and organize data
+
+Sort list in ascending order
+Sort list in descending order
+Remove duplicates
+Convert List → Set
+Convert List<String> → Uppercase
+Filter strings starting with "A"
+Find length of each string
+Join strings with comma
+
+👉 🔁 Now you know: map + distinct + sorted + collectors
+
+🟠 LEVEL 3: FREQUENCY & DUPLICATES (IMPORTANT)
+
+👉 Goal: Most asked interview logic
+
+Find duplicate elements in list
+Find unique elements
+Count frequency of each element
+Find first repeated element
+Find first non-repeated element
+
+👉 🔁 These 5 questions are VERY IMPORTANT for interviews
+
+🔵 LEVEL 4: NUMBERS PROBLEMS (LOGIC BUILDING)
+
+👉 Goal: Strengthen problem-solving
+
+Find second highest number
+Find second smallest number
+Find top 3 maximum numbers
+Find numbers greater than average
+Partition numbers into even/odd
+
+👉 🔁 Now you’re building interview-level logic
+
+🟣 LEVEL 5: STRING PROBLEMS (VERY FREQUENT)
+
+👉 Goal: Handle real-world string questions
+
+Reverse each string
+Find longest string
+Find shortest string
+Count frequency of characters
+Find first non-repeating character
+Find duplicate characters
+
+👉 🔁 These are asked in almost every interview
+
+🔴 LEVEL 6: LIST + COLLECTION PROBLEMS
+
+👉 Goal: Work with multiple collections
+
+Merge two lists
+Remove duplicates after merging
+Find intersection of two lists
+Find union of two lists
+Flatten nested list
+
+👉 🔁 Important for real-world data processing
+
+⚫ LEVEL 7: OBJECT-BASED (EMPLOYEE) — MUST DO
+
+👉 Goal: Real interview questions
+
+Sort employees by salary
+Find highest salary employee
+Find average salary
+Group employees by department
+Count employees per department
+Find highest salary in each department
+Find employees with salary > average
+
+👉 🔁 This section = 100% asked in interviews
+
+🟤 LEVEL 8: MAP + ADVANCED TRANSFORMATIONS
+
+👉 Goal: Master complex structures
+
+Convert List → Map
+Count frequency using Map
+Sort Map by values
+Group strings by length
+Group anagrams
+💥 LEVEL 9: ADVANCED / INTERVIEW KILLER
+
+👉 Goal: Stand out (3–5 years level)
+
+Find kth largest element
+Find kth smallest element
+Find all pairs with given sum
+Find missing number in array
+Find repeating number
+Find max occurring element
+Find longest substring without repeating characters
+🔥 LEVEL 10: REAL SCENARIO PROBLEMS
+
+👉 Goal: Crack real interviews
+
+Group transactions by user & find total amount
+Find top spender
+Process large dataset → sort + distinct + limit
+Convert flat list → hierarchical structure
+Implement LRU logic
+
+
+
+
+=================================================================================================================
+
+🚀 STREAM API COVERAGE IN YOUR QUESTIONS
+🟢 LEVEL 1 → ✅ BASIC STREAM (FOUNDATION)
+
+👉 100% Stream API
+
+You will use:
+
+stream()
+forEach()
+filter()
+map()
+reduce()
+
+Example-type questions:
+
+Print elements → forEach
+Filter even → filter
+Multiply → map
+Sum → reduce
+
+👉 ✔ This builds your Stream basics
+
+🟡 LEVEL 2 → ✅ STREAM TRANSFORMATION
+
+👉 Still 100% Stream API
+
+You will use:
+
+sorted()
+distinct()
+collect()
+Collectors.toList()
+Collectors.toSet()
+
+👉 ✔ This level teaches:
+
+Data transformation
+Sorting
+Removing duplicates
+🟠 LEVEL 3 → ✅ STREAM + MAP LOGIC
+
+👉 Stream + Collectors (VERY IMPORTANT)
+
+You will use:
+
+Collectors.groupingBy()
+Collectors.counting()
+Collectors.toMap()
+
+Example:
+
+Frequency counting
+Duplicate detection
+
+👉 ✔ This is most asked in interviews
+
+🔵 LEVEL 4 → ✅ ADVANCED STREAM LOGIC
+
+👉 Stream + logic building
+
+You will use:
+
+sorted().skip()
+limit()
+average()
+partitioningBy()
+
+👉 ✔ This is where you reach interview-level coding
+
+🟣 LEVEL 5 → ✅ STRING + STREAM
+
+👉 Stream applied on Strings
+
+You will use:
+
+chars()
+mapToObj()
+groupingBy()
+
+👉 ✔ Frequently asked in interviews
+
+🔴 LEVEL 6 → ✅ MULTI-COLLECTION STREAM
+
+👉 Stream on multiple lists
+
+You will use:
+
+flatMap()
+concat()
+
+👉 ✔ Real-world data processing
+
+⚫ LEVEL 7 → ✅ OBJECT + STREAM (MOST IMPORTANT)
+
+👉 Full real-time usage
+
+You will use:
+
+groupingBy()
+mapping()
+maxBy()
+averagingDouble()
+
+👉 ✔ This is must for 2–5 years experience
+
+🟤 LEVEL 8 → ✅ MAP + STREAM
+
+👉 Advanced Collectors usage
+
+You will use:
+
+toMap()
+groupingBy()
+collectingAndThen()
+💥 LEVEL 9 & 10 → ⚠️ MIXED (STREAM + LOGIC)
+
+👉 Here:
+
+Some problems use Stream
+Some require algorithm + Stream
+
+👉 ✔ Real interview scenarios
+
+🎯 FINAL ANSWER (IMPORTANT)
+
+👉 YES — your roadmap is:
+
+✔ 80–90% Stream API based coding
+✔ Covers all important Stream operations
+✔ Enough for 1 to 5 years interviews
+
+🚀 My suggestion for YOU (based on your experience)
+
+Since you already have 2+ years Java experience:
+
+👉 Focus more on:
+
+groupingBy()
+flatMap()
+partitioningBy()
+Employee-based problems
+
+👉 These are asked in almost every interview
+
+🔥 Next Step
+
+If you want to actually master this fast, I’ll guide you like real training:
+
+👉 Step-by-step:
+
+Question
+Solution
+Interview trick
+Optimization

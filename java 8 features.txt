@@ -1,0 +1,3470 @@
+Java 8 new features:
+--------------------
+Concise Code
+Enablining Functional Programming
+
+1. Lambda Expressions
+2. Functional Interface
+3. Default Methods and Static Methods
+4. Predefined Functional Interfaces
+   Predicate
+   Function
+   Consumer
+   Supplier
+   etc
+5. Double Colon Operator(::)
+   Method reference
+   Constructure reference
+6. Streams
+   Parallel Stream
+   Collectors API
+7. Date and Time API
+8. Optional class
+9. CompletableFuture
+10. Nashron JavaScript Engine--->not completed
+11.@Repeatable--->not completed 
+   etc
+---------------------------------------------------------------------------------------------
+###################
+Lambda Expressions:
+###################
+
+The main objective of Lambda Expression is to bring benefits of functional programming into java 
+
+what is Lambda Expression:
+--------------------------
+it is an annonymous function
+without name 
+without return type
+without modifiers
+
+how to write Lambda Expression:
+-------------------------------
+Example 1:
+
+public void m1(){   // without lambda
+System.out.print("hello");
+}
+
+()-> {System.out.print("hello"); } // with lambda
+
+()-> System.out.print("hello"); // if Body contain one line, curlybraces are optinal if more its mandatory
+
+Example 2:
+
+public void m1(int a , int b){   // without lambda
+System.out.print("hello");
+}
+
+(int a, int b)->System.out.print("hello"); // with lambda
+
+(a,b)-> System.out.print("hello"); // compiler will automatically detect type, like int
+
+Example 3:
+
+public void squareIt(int n){ //without lambda
+return n*n;
+}
+
+(int n) -> {return n*n;} //with lambda
+(int n) -> n*n; // without curlybraces return are optional, but with curlybraces return are mandatory.
+(n) -> n*n; // compiler will automatically detect type, like int
+ n -> n*n; // only one parameter is available, paranthesis are optional
+           // But if two argrment are there paranthesis are mandatory
+Example 4:
+
+public void m1(String s){ //without lambda
+return s.lenght();
+}
+
+s->s.length(); //with lambda
+
+how to call Lambda Expression:
+------------------------------
+- By using Functional Interfaces we call the Lambda Expression
+
+#####################
+Functional Interface:
+#####################
+
+the Interface which contains single abstract method(SAM) is called Functional Interfaces
+like,
+
+Runnable==>run()
+Comparable===>compareTo()
+Comparator==>compare ()
+ActionListener===>actionPerformed()
+Callable==>call()
+
+default methods and static methods
+
+Note:- Functional Interface can contain any number of default methods and static methods but must contain exactly one abstract method
+
+Example:
+--------
+@FunctionalInterface
+interface Interf
+{
+public void m1(); // this is abstract method because abstract method has no body like,{}
+default void m2(){ // this is default it has body
+}
+public static void m3(){ //this is static 
+}
+
+@FunctionalInterface:(annotation)
+just to specify explecitly this interface is a Functional Interface
+Not required, but helps the compiler enforce the rule.
+
+Functional interface wrt inheritance
+-------------------------------------
+Example:
+--------
+@FunctionalInterface
+interface A{
+void m1();
+}
+
+@FunctionalInterface
+interface B extends A{
+// it is also valid because it extends property of parent interface A.
+// means it contain m1() also
+}
+
+Example:
+--------
+@FunctionalInterface
+interface A{
+void m1();
+}
+
+@FunctionalInterface
+interface B extends A{
+void m1();
+// it is also valid because it overriding.
+}
+
+Example:
+--------
+@FunctionalInterface
+interface A{
+void m1();
+}
+
+@FunctionalInterface
+interface B extends A{
+void m2();
+// but this is also invalid because it overriding and m1() and it has m2() 
+// so Functioal interface cannot contain two abstract method.
+}
+
+Example:
+--------
+@FunctionalInterface
+interface A{
+void m1();
+}
+
+interface B extends A{
+void m2();
+// but this is also valid because it is not Functional interface  
+// so it contain any no. of abstract method.
+}
+
+
+Lambda Expression with Functional interface:
+--------------------------------------------
+
+NOTE: 
+-----
+- if Functional interface is not there you cannot use Lambda Experssion
+- Lambda Expression is alwayas associated or applicable with Functional interface only
+
+Example: 1 (without lambda)
+-----------
+interface Interf
+{
+public void m1();
+}
+
+class Demo implements Interf
+{
+public void m1()
+{
+System.out.println("Hello...");
+}
+}
+class Test
+{
+public static void main(String[] args){
+Demo d= new Demo ();
+d.m1();
+
+//or
+
+Interf i = new Demo();
+i.m1();
+}
+}
+
+ (with lambda)
+
+interface Interf
+{
+public void m1();
+}
+
+class Test
+{
+public static void main(String[] args){
+
+Interf i = ()->System.out.println("Hello...");
+i.m1();
+// Note: to provide reference to the Lambda Expression Functional interface concept is required
+}
+}
+
+
+Example: 2 (without lambda)
+----------
+interface Interf
+{
+public void add(int a, int b);
+}
+
+class Demo implements Interf
+{
+public void add()
+{
+System.out.println("the sum of :"+(a+b));
+}
+}
+class Test
+{
+public static void main(String[] args){
+Demo d= new Demo ();
+d.add(10 , 20);
+
+//or
+
+Interf i = new Demo();
+i.add(10 , 20);
+}
+}
+
+ (with lambda)
+
+interface Interf
+{
+public void m1();
+}
+
+class Test
+{
+public static void main(String[] args){
+
+Interf i = (a , b)->System.out.println("the sum of :"+(a+b));
+i.m1(10 , 20);
+i.m1(100 , 200);
+i.m1(40 , 30);
+// Note: so to provide reference to the Lambda Expression Functional interface concept is required
+}
+}
+
+Example: 3 (without lambda)
+----------
+interface Interf
+{
+public int squaitIt(int n);
+}
+
+Class Demo implements Interf
+{
+public int squareIt(int n)
+{
+ return n*n;
+}
+}
+
+Class Test
+{
+public static void main(String []args)
+{
+
+Interf i= new Demo();
+i.add(4);
+}
+}
+
+(with lambda)
+
+interface Interf
+{
+public int squaitIt(int n);
+}
+
+Class Test
+{
+public static void main(String []args)
+{
+
+Interf i= n-> n*n;
+System.out.print(i.SquareIt(4));
+System.out.print(i.SquareIt(5));
+System.out.print(i.SquareIt(6));
+}
+}
+
+Qestion: Lambda Expression does generated '.class file;  yes or no?
+
+ans: no.
+
+Lambda Expression with multithreding and collections:
+-----------------------------------------------------
+- in how many ways to defing a thread?
+  two ways:
+
+1. By implementing Runnable interface.
+2. By extending Thread class.
+
+1. By implementing Runnable interface:
+--------------------------------------
+- NOTE: Runnable interface is a functional interface because it contain single abstract run() method.
+
+Example 1: (without Lambda)
+---------
+class Myrunnable implements Runnable
+{
+public void run()
+{
+for(int i=0; i<10; i++)
+{
+syso("child Thread");
+}
+}
+}
+
+class Test
+{
+psmv(String[]args)
+{
+Myrunnable r = new Myrunnable();
+Thread t = new Thread(r);
+t.start();
+for(int i=0; i<10; i++)
+{
+syso("main Thread");
+}
+}
+}
+
+(with Lambda)
+
+class Test
+{
+Runnable r = ()->{
+for(int i=0; i<10; i++)
+{
+syso("chile thread");
+}
+};
+
+Thread t = new Thread(r);
+t.start();
+for(int i =0; i<10; i++)
+{
+syso("main thread");
+}
+}
+
+Example 2: (without Lambda)
+---------
+class Mycomparator implements Comparator<Integer>
+{
+public int compare(Integer I1 , Integer I2)
+//ascending order logic 
+{
+return (I1 < I2)?-1: (I1 > I2)?+1:0;  // this is ternary oprator
+
+// or this is normal if else
+
+if(I1 < I2)
+{
+return -1; 
+}
+else if(i1 > I2)
+{
+return +1;
+}
+else
+{
+return 0;
+}
+class Test{
+psvm(String []args)
+{
+
+ArrayList<Integer> l = new ArrayList<Integer>();
+i.add(10);
+i.add(20);
+i.add(50);
+i.add(40);
+i.add(80);
+syso(l);
+Collection.sort(l, new Mycomparator());
+syso(l);
+
+(without lambda)
+
+class Test{
+psvm(String []args)
+{
+
+ArrayList<Integer> l = new ArrayList<Integer>();
+i.add(10);
+i.add(20);
+i.add(50);
+i.add(40);
+i.add(80);
+syso(l);
+Comparator<Integer> c = (I1 , I2)-> (I1 < I2)?-1: (I1 > I2)?+1:0;
+Collection.sort(l, c);
+syso(l);
+
+Example 3:(with lambda)
+----------
+// this is sorting example by using Comparable and Comparator interface
+class Employee
+{
+String name;
+int eno;
+
+Employee(String name, int eno)
+{
+this.name = name;
+this.eno = eno;
+}
+publid String toString()
+{
+return name+":"+eno;
+}
+}
+
+class Test
+{
+psvm(String []args)
+{
+ArrayList‹Employee> l= new ArrayList‹Employee>();
+1.add (new Employee("Durga", 872425));
+1.add (new Employee("sonal"2121221));
+1.add (new Employee("Sunny", 212345));
+1.add (new Employee ("Bunny", 111213));
+1.add (new Employee("Chinny",434343));
+1.add (new Employee("Vinny" ,424345));
+
+System.out. println (1);
+
+//here we are sorting in ascending order of employee number without comparator() direct lambda expression
+Collections.sort(l, (e1 , e2) -> (e1.eno<e2.eno)?-1: (e1.eno>e2.eno)?+1:0);
+
+// here sorting in ascending order of employee name 
+// compareTo() method is sorting Stirng in alphabetical order
+Collections.sort(l, (e1 , e2) -> e1.name.compareTo(e2.name));
+syso(l);
+}
+}
+
+Anonymous Inner Class vs Lambda Expressions:
+--------------------------------------------
+Anonymous Inner Class:- The class without having name such type of class is called Annonymous
+
+NOTE: Annonymous Inner class is more powerful than Lambda Expression
+
+Anonymous Inner class can extend a normal class
+Anonymous Inner class can extend an abstract class
+Anonymous Inner class can implement an interface which contains any number of abstract methods
+But,
+
+Lambda Expression can implement an interface which contains a single abstract method (FI)
+Anonymous Inner class != Lambda Expression
+Anonymous Inner class > Lambda Expression
+
+syntex:
+------
+
+Thread t = new Thread(); //this is normal we crate thread class
+
+but,
+
+Thread t = new Thread()  // we are writing a class that extends Thread class
+{
+   // this whole boundary {}; is child class for 'Thread'
+   // means 'Thread' is the Parent class and
+   // new Thread() this is the object of child implementation class
+   // this child class is without having name so this type of class in Annonymous inner class
+};
+
+Runnable r = new Runnable(); //invalid
+
+Runnable r = new Runnable() // we are writing class that implements interface
+{
+// we cannot create and object of interface thats why we create annonymous inner class to implements Runnable 
+};
+
+Example: 1 (without lambda) (implementing thread concept using annonymous inner classes)
+----------
+
+Class Test
+{
+psmv(String []args)
+{
+
+Runnable r = new Runnable()
+{
+public void run()
+{
+for(int i =0; i<10; i++)
+{
+sop("child Thread");
+}
+}
+};
+
+Thread t = new Thread(r);
+thread.start();
+for(int i=0; i<10; i++)
+{
+syso("Main Thread");
+}
+}
+}
+
+(with lambda)
+
+Class Test
+{
+psmv(String []args)
+{
+
+Runnable r=()->{
+for(int i=0; i<10; i++)
+{
+syso("child thread");
+}
+};
+
+Thread t = new Thread(r);
+thread.start();
+for(int i=0; i<10; i++)
+{
+syso("Main Thread");
+}
+}
+}
+
+Example 2:
+----------
+- In this example we see how Annonymous inner class is more powerful than
+  lambda expression
+
+interace A
+{ // this is not valid for Lambda expression because interface has two abstract method
+m1();
+m2();
+}
+}
+
+A a = new A()
+{ // but here valid because of annonymous inner class
+public void m1()
+{
+}
+public void m2()
+{
+}
+};
+
+NOTE:
+-----
+- If Annonymous inner class implements interface that contain single abstract method
+  then only we can replace that annonymous inner class with lambda expression.
+
+###################################
+Default Methods and Static Methods:
+###################################
+
+Default Methods:
+----------------
+
+until 1.7 version:
+------
+Every method present inside interface is always: public and abstract
+void m1();
+public void m1();
+abstract void m1();
+public abstract void m1();
+
+In 1.8 version: Default methods and Static methods are allowed
+In 1.9 version: private methods are also allowed
+
+variable:
+---------
+- Every variable present inside interface always,
+   public static final (for any version)
+
+Default method/virtual extension method/Defender method:
+--------------
+- without effecting implementation classes if we want to add new method to the interface(extending interface functionality) then we should for Default methods
+- NOTE: default methods only use inside interface not inside class
+- default methods must provide an implementation (method body). Must have a body ({ }), default keyword (required) 
+
+Example: 1
+----------
+interface I
+{
+public void m1();
+public void m2();
+public void m3();
+}
+
+class Test1 implements I
+{
+public void m1();
+public void m2();
+}
+
+class Test2 implements I
+{
+public void m1();
+public void m2();
+}
+
+class Test3 implements I
+{
+public void m1();
+public void m2();
+}
+
+// output is going to Error because m3() is not implementes by all class
+   
+but,
+
+interface I
+{
+public void m1();
+public void m2();
+default void m3()
+{
+syso("this is Default method");
+}
+}
+
+class Test1 implements I
+{
+public void m1();
+public void m2();
+}
+
+class Test2 implements I
+{
+public void m1();
+public void m2();
+}
+
+class Test3 implements I
+{
+public void m1();
+public void m2();
+}
+
+// out is not going to get Error because we use Default methods
+
+Example 2:
+----------
+
+interface Interf
+{
+default void m1()
+{
+Syso("default method")
+}
+}
+
+Class Test implements Interf
+{
+public void m1() // we can override default methods also
+{
+syso("overriding version of default method")
+}
+
+psvm(String []args)
+{
+Test t = new Test()
+t.m1(); // here default method call
+}
+}
+
+Example 3:
+----------
+
+interface Interf
+{
+
+}
+
+Class Test implements Interf
+{
+default void m1() 
+{
+syso("overriding version of default method")
+}
+
+psvm(String []args)
+{
+Test t = new Test()
+t.m1(); // here default method call
+}
+}
+// output get Error because default methods not used inside class it only used inside interface
+
+Example 4:
+----------
+NOTE:
+----
+object class methods we cannot implements as a Default method, because
+object class method are already available to every implementation class
+
+hashCode()- this is a object class method
+
+interface Interf
+{
+default void m1()
+{
+syso("default method");
+}
+default int hashCode()
+{
+return 10;
+}
+}
+
+Class Test implements Interf
+{
+psvm(String []args)
+{
+
+}
+}
+// output Error
+
+Example 5:
+----------
+NOTE: java does not provide multiple inheritence but,
+      By using default methods multiple inheritence will happened
+
+class P1{
+public void m1()
+{
+syso("p1 method");
+}
+
+class P2{
+public void m1()
+{
+syso("p2 method");
+}
+
+class Test implements P1 , P2
+{
+psvm(String [] args)
+{
+Test t = new Test();
+t.m1();
+}
+}
+// output got Error because class Test doesnot know which class m1() method call
+
+but, by using default() method it will happened,
+
+interface Left{
+public void m1()
+{
+syso("Left interface method");
+}
+
+interface Right{
+public void m1()
+{
+syso("Right interface method");
+}
+
+class Test implements Left , Right  
+{
+
+public void m1() //overriding
+{
+//syso("our own m method");
+Left.super.m1();
+Right.super.m1();
+}
+psvm(String [] args)
+{
+Test t = new Test();
+t.m1();
+}
+}
+// output not got Error
+
+Static Methods:
+---------------
+
+NOTE: In 1.8 version:Static methods are allowed
+
+Purpose of Static Methods in Interfaces:
+
+Utility Methods:-
+Provide helper methods that logically belong to the interface.
+Avoid creating separate utility classes (e.g., Collections for Collection).
+
+Encapsulation:-
+Keep interface-related operations inside the interface instead of external classes.
+
+Default Method Support:-
+Static methods can be used by default methods in the same interface.
+
+Prevent Implementation Classes from Overriding:-
+Unlike default methods, static methods cannot be overridden by implementing classes.
+
+Example 1:
+----------
+interface Interf{
+public static void m1()
+{
+syso("Interface static method");
+}
+
+class Test implements Interf
+{
+psvm(String [] args)
+{
+// only ways to call interface static method()
+Interf.m1();
+}
+}
+
+*****this is also valid without implement Interf
+
+interface Interf{
+public static void m1()
+{
+syso("Interface static method");
+}
+
+class Test
+{
+psvm(String [] args)
+{
+// only ways to call interface static method()
+// interface static method should be call by using interface name only
+Interf.m1();
+}
+}
+
+*** from 1.8 version we can declare main method inside interface also because main method contain static keyword
+
+interface Interf
+{
+public static void main(String [] args)
+{
+syso("interface main method");
+}
+}
+
+##################################
+Predefined Functional Interfaces:
+##################################
+-All are comes in java.util.function. package
+
+Predicate
+Function
+Consumer
+Supplier
+
+Two argument Prefefined Functional Inerfaces:
+------------
+BiPredicate
+BiFunction
+BiConsumer
+
+primitive Functional Interface:
+---------
+IntPredicate
+IntFunctional
+IntConsumer
+etc..
+
+UnaryOperator
+BinaryOperator
+
+------------
+Predicate(I):
+------------
+- Condition checker (boolean output).
+- Predicate function contain single abstract method because it is functional interface
+
+Note:- where ever some boolean condition i want to check then happily go for Precicate concept
+       Precicate function contain only one method, 'test() method'
+
+- A predicate function is a function that takes one or more arguments and returns a boolean value (true or false). 
+  It is typically used to test a condition or property of its input(s).
+
+Key Characteristics:
+
+Return Type: Always returns a boolean (true/false).
+Purpose: Checks whether a condition holds for the given input(s).
+Naming Convention: Often named with a question-like form (e.g., isEven, hasKey, isEmpty).
+
+public abstract boolean test(T t)
+
+
+Interface Predicate<T>
+{
+public boolean test(T t);
+}
+
+
+(without lambda)
+
+public boolean test(Integer I)
+{
+if(I%2==0)
+{
+return true;
+}
+else
+{
+return false;
+}
+
+(with lambda)
+
+(Integer I)-> I%2==0;
+or
+I->I%2==0;
+
+Example 1:
+----------
+import java.util.function.Predicate;
+
+class Test {
+    public static void main(String[] args) {
+        Predicate<Integer> p1 = i -> i % 2 == 0;  // Lambda
+        System.out.println(p1.test(10)); // true
+        System.out.println(p1.test(15)); // false
+    }
+}
+
+Example 2:
+----------
+import java.util.function.Predicate;
+class Employee {
+    double salary;
+    boolean isHavinggf;
+
+    public Employee(double salary, boolean isHavinggf) {
+        this.salary = salary;
+        this.isHavinggf = isHavinggf;
+    }
+}
+class Test {
+    public static void main(String[] args) {
+        // Create an Employee object
+        Employee e = new Employee(150.0, true);
+
+        // Predicate to check salary > 100 and has GF
+        Predicate<Employee> empPredicate = emp -> emp.salary > 100 && emp.isHavinggf == true;
+
+        // Test the predicate
+        System.out.println(empPredicate.test(e)); // true (if salary=150 and isHavinggf=true)
+    }
+}
+
+Example 3:
+----------
+write a predicate to check whether lenght of string is > 5 or not
+
+import java.util.function.Predicate;
+
+class Test {
+	public static void main(String[] args) {
+
+		String[] s = { "sonal", "praveen", "asdlfsa", "sjdlaf" };
+		Predicate<String> p = s1 -> s1.length() > 5;
+		for (String s1 : s) {
+			if (p.test(s1)) {
+				System.out.println(s1);
+		}}}}
+		
+	
+Example 4:
+----------
+write a predicate to check whether lenght of string is > 5 or not
+
+import java.util.function.Predicate;
+
+class Test {
+	public static void main(String[] args) {
+
+		String[] s = { "sonal", "praveen", "asdlfsa", "sjdlaf" };
+		Predicate<String> p = s1 -> s1.length()%2==0;
+		for (String s1 : s) {
+			if (p.test(s1)) {
+				System.out.println(s1);
+		}}}}
+
+
+Example 5:
+----------
+import java.util.ArrayList;
+import java.util.function.Predicate;
+
+class Employee {
+	String name;
+	Double salary;
+
+	public Employee(String name, Double salary) {
+		this.name = name;
+		this.salary = salary;
+	}
+}
+
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Employee> l = new ArrayList<>();
+		l.add(new Employee("sonal", (double) 100022));
+		l.add(new Employee("sna", (double) 10022));
+		l.add(new Employee("soal", (double) 1002));
+		l.add(new Employee("sonl", (double) 10002));
+
+		Predicate<Employee> p = emp -> emp.salary > 1000;
+		for (Employee e1 : l) {
+			if (p.test(e1)) {
+				System.out.println(e1.name + "--" + e1.salary);
+			}}}}
+		
+Predicate joining:
+------------------
+
+p1--> To check whether the number is even or not
+p2--> To check whether the number is > 10 or not
+
+p1.and(p2).test(34)-->
+
+p1.or(p1) --> either first condition or second condition or both 
+
+p1.negate()-->
+
+Example 1:
+----------import java.util.function.Predicate;
+
+class Test {
+	public static void main(String[] args) {
+
+		int[] x = { 0, 5, 10, 15, 20, 25, 30, 35 };
+
+		Predicate<Integer> p1 = i -> i % 2 == 0;
+		Predicate<Integer> p2 = i -> i > 10;
+
+		// and(), or(), negate()
+		System.out.println("the number which are even and >10 or not");
+		for (int x1 : x) {
+			// if (p1.and(p2).test(x1)) { // this is for and() method
+			// if(p1.or(p2).test(x1)) { // this is for or() method
+			if (p1.negate().test(x1)) { // this is for negate() method , the number which are not even
+				System.out.println(x1);
+			}}}}
+		
+-------------
+Function (I):
+-------------
+
+- A Function<T, R> is a functional interface that takes an input of type T and returns a result of type R.
+- It is used to transform data (e.g., convert String → Integer, Double → String, etc.).
+
+Contains a single abstract method:
+R apply(T t)  // Takes 'T', returns 'R'
+- it contain apply() method
+
+Key Characteristics:
+
+Feature	        Description
+Input	        One argument of type T.
+Output	        A result of type R (can be any non-primitive type).
+Method	        R apply(T t)
+Naming	        Often uses verbs like convert, transform, map (e.g., stringToInt).
+Use Case	Data transformation, mapping, or computation.
+
+input-->perform operation-->output
+4-->square operation-->16
+
+Function functional interface
+interface Function<T,R>
+{
+public R apply(T,t);
+}
+<T,R>
+T--> means T take input like String, Integer
+R--> meand R give output like String, Integer
+
+Example 1:
+----------
+- in this example it take input as a integer type and retrun output as a integer type
+
+import java.util.function.Function;
+class Test {
+	public static void main(String[] args) {
+
+		Function<Integer,Integer>f=i->i*i;
+		System.out.println(f.apply(4));
+		System.out.println(f.apply(5));
+	}}
+
+Example 2:
+----------
+- in this example it take input as a String type and retrun output as a integer type
+
+import java.util.function.Function;
+class Test {
+	public static void main(String[] args) {
+
+		Function<String,Integer>f=i->i.length();
+		System.out.println(f.apply("sonal"));	
+	}}
+
+Example 3:
+----------
+- in this example convert String into uppercase, so return is also String
+
+import java.util.function.Function;
+class Test {
+	public static void main(String[] args) {
+
+		Function<String,String>f=i->i.toUpperCase();
+		System.out.println(f.apply("sonal"));
+	}}
+
+Example 3:
+----------
+Student-->find Grade-->return Grade
+
+class Student {
+	String name;
+	int marks;
+
+	Student(String name, int marks) {
+		this.name = name;
+		this.marks = marks;
+	}}
+
+class Test {
+	public static void main(String[] args) {
+		Function<Student, String> f = s -> {
+			int marks = s.marks;
+			String grades = " ";
+			if (marks >= 80)
+				grades = "A--pass";
+			else if (marks >= 60)
+				grades = "B--second";
+			else if (marks >= 50)
+				grades = "c--third";
+			else if (marks <= 30)
+				grades = "f--failed";
+
+			return grades;
+		};
+		ArrayList<Student> l = new ArrayList<Student>();
+		l.add(new Student("sonal", 100));
+		l.add(new Student("sona", 10));
+		l.add(new Student("soal", 1));
+		l.add(new Student("so", 5));
+
+		for (Student st : l) {
+			System.out.println("name" + st.name);
+			System.out.println("mark" + st.marks);
+			System.out.println("grade" + f.apply(st));
+			System.out.println();
+		}}}
+
+
+
+Example 3:
+----------
+- check if mark is >=60
+- in this we use Predicate inside Function
+
+class Student {
+	String name;
+	int marks;
+
+	Student(String name, int marks) {
+		this.name = name;
+		this.marks = marks;
+	}
+}
+
+class Test {
+	public static void main(String[] args) {
+		Function<Student, String> f = s -> { //here use Function for return
+			int marks = s.marks;
+			String grades = " ";
+			if (marks >= 80)
+				grades = "A--pass";
+			else if (marks >= 60)
+				grades = "B--second";
+			else if (marks >= 50)
+				grades = "c--third";
+			else if (marks <= 30)
+				grades = "f--failed";
+
+			return grades;
+		};
+		Predicate<Student> p = s -> s.marks >= 60; //here predicate to check
+		ArrayList<Student> l = new ArrayList<Student>();
+		l.add(new Student("sonal", 100));
+		l.add(new Student("sona", 10));
+		l.add(new Student("soal", 1));
+		l.add(new Student("so", 5));
+
+		for (Student st : l) {
+			if (p.test(st)) {
+				System.out.println("name" + st.name);
+				System.out.println("mark" + st.marks);
+				System.out.println("grade" + f.apply(st));
+				System.out.println();
+			}}}}
+
+
+Function chaining:
+------------------
+->Function chaining is nothing but grouping functions in one single line using dot notation
+
+f1.andThen(f2).apply(i)
+- first f1 followed by f2
+
+f1.compose(f2).apply(i)
+- first f2 and then f1
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		Function<Integer, Integer> f1 = i -> 2 * i;
+		Function<Integer, Integer> f2 = i -> i * i * i;
+
+		System.out.println(f1.andThen(f2).apply(2)); // 64
+		System.out.println(f1.compose(f2).apply(2)); // 16
+	}}
+
+-------------
+Consumer (I):
+-------------
+- (Accepts Input → Performs Action, No Return Value)
+- A Consumer<T> is a functional interface that takes an input of type T and performs an action (no return value).
+- Used for side-effect operations (e.g., printing, modifying data).
+- Contains a single abstract method:
+   void accept(T t)  // Consumes 'T', returns nothing
+
+2. Key Characteristics:
+
+Feature	       Description
+Input	       One argument of type T.
+Output	       void (no return value).
+Method	       void accept(T t)
+Naming	       Often uses verbs like print, process, log (e.g., printName).
+Use Case       Side-effects (e.g., printing, saving to DB, updating objects).
+
+Consumer<T>--->void
+- it contain accept() method
+
+interface Consumer<T>
+{
+public void accept(T t);
+}
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		Consumer<String> c = s -> System.out.println(s);
+		c.accept("sonal");// it just print sonal not retrurn, so Consumer is just printing purpose
+	}}
+
+Example 2:
+----------
+class Student {
+	String name;
+	int marks;
+
+	Student(String name, int marks) {
+		this.name = name;
+		this.marks = marks;
+	}
+}
+
+class Test {
+	public static void main(String[] args) {
+		Function<Student, String> f = s -> { // here use Funtion for return
+			int marks = s.marks;
+			String grades = " ";
+			if (marks >= 80)
+				grades = "A--pass";
+			else if (marks >= 60)
+				grades = "B--second";
+			else if (marks >= 50)
+				grades = "c--third";
+			else if (marks <= 30)
+				grades = "f--failed";
+
+			return grades;
+		};
+		Predicate<Student> p = s -> s.marks >= 60; // here predicate to check
+		Consumer<Student> c = s1 -> { // here we use Consumer just for print student not return
+			System.out.println("name" + s1.name);
+			System.out.println("mark" + s1.marks);
+			System.out.println("grade" + f.apply(s1));
+			System.out.println();
+		};
+
+		ArrayList<Student> l = new ArrayList<Student>();
+		l.add(new Student("sonal", 100));
+		l.add(new Student("sona", 10));
+		l.add(new Student("soal", 1));
+		l.add(new Student("so", 5));
+
+		for (Student s1 : l) {
+			if (p.test(s1)) {
+				c.accept(s1);
+			}}}}
+
+
+
+Consumer chaining:
+------------------
+- By using anThen() method , and this method is present in Function also
+
+Example 1:
+----------
+class Movie {
+	String name;
+
+	Movie(String name) {
+		this.name = name;
+	}}
+
+class Test {
+	public static void main(String[] args) {
+		Consumer<Movie> c1 = m -> System.out.println(m.name + "ready to release");
+		Consumer<Movie> c2 = m -> System.out.println(m.name + "released but flop");
+		Consumer<Movie> c3 = m -> System.out.println(m.name + "storing information in database");
+
+		Consumer<Movie> cc = c1.andThen(c2).andThen(c3); // here consumer chaining
+		Movie m = new Movie("spider");
+		cc.accept(m);
+	}}
+
+
+-------------
+Supplier (I):
+-------------
+- just supply my required object and it won't take any input--->Supplier
+- it contain only one method get()
+
+interface Supplier<R>
+{
+public R get();
+}
+
+R-> return
+
+
+Example 1:
+----------
+import java.util.Date;
+import java.util.function.Supplier;
+
+class Test {
+	public static void main(String[] args) {
+		Supplier<Date> s= ()->new Date();
+		System.out.println(s.get());
+	}}
+
+Example 1:
+----------
+- supply random OTP
+import java.util.Date;
+import java.util.function.Supplier;
+
+class Test {
+	public static void main(String[] args) {
+		Supplier<String> s = () -> {
+			String otp = " ";
+			for (int i = 0; i < 6; i++) {
+				otp = otp + (int) (Math.random() * 10);
+			}
+			return otp;
+		};
+		System.out.println(s.get());
+	}}
+
+
+Two argument Prefefined Functional Inerfaces:
+---------------------------------------------
+----------------
+BiPredicate (I):
+----------------
+Normal Predicate can take only one input argument and perform some conditional check.
+Sometimes our programming requirement is we have to take 2 input arguments and perform
+some conditional check, for this requirement we should go for BiPredicate.
+
+BiPredicate is exactly same as Predicate except that it will take 2 input arguments.
+
+interface BiPredicate<T1, T2>
+{
+public boolean test(T1 t1, T2 t2);
+//remaining all method are same
+}
+
+Example 1:
+----------
+- To check sum of two given integer is even or not
+
+class Test {
+	public static void main(String[] args) {
+
+		BiPredicate<Integer, Integer> bp = (a, b) -> (a + b) % 2 == 0;
+
+		System.out.println(bp.test(10, 20));
+		System.out.println(bp.test(10, 25));
+	}
+}
+
+---------------
+BiFunction (I):
+---------------
+BiFunction for combining two values.
+BiFunction<T, U, R>: 2 inputs → 1 output.
+
+Use Function when you need to transform a single value (e.g., parsing, formatting).
+Use BiFunction when you need to combine two values (e.g., concatenation, arithmetic).
+
+interface BiFunction<T,U,R>
+{
+public R apply(T r, U u);
+//remaining method are same
+}
+
+Example 2:
+----------
+class Employee {
+	int eno;
+	String name;
+
+	Employee(int eno, String name) {
+		this.eno = eno;
+		this.name = name;
+	}}
+
+class Test {
+	public static void main(String[] args) {
+		ArrayList<Employee> l = new ArrayList<>();
+		BiFunction<Integer, String, Employee> bf = (eno, name) -> new Employee(eno, name);
+		l.add(bf.apply(1, "sonal"));
+		l.add(bf.apply(2, "praveen"));
+		l.add(bf.apply(3, "badal"));
+
+		for (Employee e : l) {
+			System.out.println("emp_no: " + e.eno);
+			System.out.println("name: " + e.name);
+			System.out.println();
+		}}}
+
+---------------
+BiConsumer (I):
+---------------
+- (Accepts Two Inputs → Performs Action, No Return Value)
+- Used for side-effect operations involving two objects (e.g., updating a map, logging two values).
+
+Contains a single abstract method:
+void accept(T t, U u)
+
+Example 1:
+----------
+class Employee {
+	String name;
+	double salary;
+
+	Employee(String name, double salary) {
+		this.name = name;
+		this.salary = salary;
+	}}
+
+class Test {
+	public static void main(String[] args) {
+		ArrayList<Employee> l = new ArrayList<>();
+		populate(l);
+		BiConsumer<Employee, Double> bc = (e, d) -> e.salary = e.salary + d; // logic is increment the salary and the
+																				// given
+
+		for (Employee e : l) {
+			bc.accept(e, 500.0);
+		}
+		for (Employee e : l) {
+			System.out.println("employee name: " + e.name);
+			System.out.println("employee salary: " + e.salary);
+			System.out.println();
+		}}
+
+	public static void populate(ArrayList<Employee> l) {
+		l.add(new Employee("sonal", 1233));
+		l.add(new Employee("praveen", 4633));
+		l.add(new Employee("asdf", 656500));
+		l.add(new Employee("sdfsf", 1131));
+	}}
+
+
+primitive Functional Interface:
+-------------------------------
+- Primitive Functional Interfaces optimize performance by avoiding boxing/unboxing.
+- Function<Integer, Integer> requires boxing int → Integer and unboxing Integer → int.
+
+-> This is quite similar to the Function Functional Interface, except that Function accepts any data type and returns any data type, 
+   while this only accepts one input parameter of a primitive type, such as int, long, or double.
+
+-> Primitive functions perform significantly faster than Function<T, R>.
+
+-> Various conversions are taking place for auto-boxing and auto-unboxing, which convert primitive-type 
+   to wrapper-type and vice versa again, and so on.
+
+-> In order to prevent needless shifting from primitive-type to wrapper-type and vice versa, primitive-type specific  
+   As stated below, the Java 1.8 version added the Function Functional Interface for conversion.
+
+--------------------------
+Primitive Predicate types:
+--------------------------
+1. IntPredicate(I): always accepts input value of int type
+
+     interface IntPredicate {
+     public boolean test(int i);
+     //default methods: and(),or(),negate()
+     }
+2. DoublePredicate(I): always accepts input value of long type
+
+     interface LongPredicate {
+     public boolean test(long l);
+     //default methods: and(),or(),negate()
+     }
+3. LongPredicate(I): always accepts input value of double type
+
+      interface DoublePredicate {
+      public boolean test(double d);
+      //default methods: and(),or(),negate()
+      }
+
+NOTE: but if Predicate need to take two argument then we have to go for normal BiPredicate.
+
+class Test {
+	public static void main(String[] args) {
+		int[] a = { 2, 5, 8, 3, 8 };
+		IntPredicate p = i -> i % 2 == 0;
+		for (int x1 : a) {
+			if (p.test(x1)) {
+				System.out.println(x1);
+			}}}}
+
+------------------------
+Primiive Function types:
+------------------------
+1. DoubleFunction: can take input type as Double and return type can be any type
+              method-> public R apply(double d);
+
+2. IntFunction: can take int type as input and return type can be any type
+               method-> public R apply(int i);
+
+3. LongFunction: can take long type as input and return type can be any type
+               method-> public R apply(long i);
+-------
+4. DoubleToIntFunction: input type->double
+                        return type->int
+             method-> int applyAsInt(double value)    
+
+5. DoubleToLongFunction: input type->Double
+                         return type->Long
+             method-> applyAsLong(double)
+
+6. IntToDoubleFunction: input type->Int
+                        return type->Double
+              method-> applyAsDouble()
+
+7. IntToLongFunction: input type->Int
+                      return type->Long
+               method-> applyAsLong()
+
+8. LongToIntFunction: input type->Long
+                      return type->Int
+                  method-> applyAsInt()
+
+9. LongToDoubleFunction: input type->Long
+                      return type->Double
+                  method-> applyAsDouble()
+-------
+10. ToIntFunction: input can be any thing
+                   return type is int
+           method->int applyAsInt(t value)
+11. ToLongFunction:
+12. ToDoubleFunction:
+-------
+13. ToIntBiFunction: input can be any type
+                     return type must be int type
+             method->int applyAsInt(T t, U u)
+
+14. ToLongBiFunction: input can be any type
+                     return type must be Long type
+               method->long applyAsLong(T t, U u)
+
+15. ToDoubleBiFunction: input can be any type
+                     return type must be Double type
+               method->Double applyAsDouble(T t, U u)
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		IntFunction<Integer> f = i -> i * i;
+		System.out.println(f.apply(5));
+        }}
+
+Example 2:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ToIntFunction<String> f = i -> i.length();
+		System.out.println(f.applyAsInt("sonal"));
+        }}
+
+
+Example 3:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		IntToDoubleFunction f = i -> Math.sqrt(i);
+		System.out.println(f.applyAsDouble(12));
+        }}
+
+------------------------
+Primiive Consumer types:
+------------------------
+1. IntConsumer: method-> void accept(int value)
+2. LongConsumer: method-> void accept(long value)
+3. DoubleConsumer: method-> void accept(double value)
+----
+4. objDoubleConsumer<T>: method->void accept(T t, double value)
+5. objIntConsumer<T>: method->void accept(T t, int value)
+6. objLongConsumer<T>: method->void accept(T t, int value)
+
+------------------------
+Primiive Supplier types:
+------------------------
+1. BooleanSupplier: method-> boolean getAsBoolean()
+2. IntSupplier: method-> boolean getAsInt()
+3. LongSupplier: method-> boolean getAsLong()
+4. DoubleSupplier: method-> boolean getAsDouble()
+
+-----------------
+UnaryOperator<T>:
+-----------------
+- it is applicable for one input type
+- it is fast also
+- if input and output are same type then we should go for UnaryOperator
+- it is child of Function<T,T>
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		UnaryOperator<Integer> u=i->i*i;
+		System.out.println(u.apply(3));
+        }}
+
+Primitive type of UnaryOperator:
+--------------------------------
+1. IntUnaryOperator:
+  public int applyAsInt(int)
+
+2. LongUnaryOperator:
+   public long applyAsLong(long)
+
+3. DoubleUnaryOperator:
+   public double applyAsDouble(double)
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		IntUnaryOperator u=i->i*i;
+		System.out.println(u.applyAsInt(5));
+        }}
+
+Example 2:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		IntUnaryOperator b= i->i+1;;
+		System.out.println(b.applyAsInt(4));
+		
+		IntUnaryOperator b1=i->i*i;
+		System.out.println(b1.applyAsInt(4));
+		
+		System.out.println(b.andThen(b1).applyAsInt(4));
+        }}
+
+---------------
+BinaryOperator:
+---------------
+- it applicable for two input type
+- if both input are always same the go for BiaryOperator
+- in this input are same type and output are also same type
+- It is the child of BiFunction<T,T,T>
+
+BinaryOperator<T>
+  public T applly(T,T);
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		BinaryOperator<String> b=(s1 , s2)-> s1+s2;
+		System.out.println(b.apply("soanl", "praveen"));
+        }}
+
+Primitive type of BinaryOperator:
+---------------------------------
+1. IntBinaryOperator:-
+     public int applyAsInt(int i,int j)
+
+2. LongBinaryOperator:-
+     public long applyAsLong(long l1,long l2)
+
+3. DoubleBinaryOperator:-
+     public double applyAsDouble(double d1,double d2)
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		IntBinaryOperator b=(i1 , i2)-> i1*i2;
+		System.out.println(b.applyAsInt(20, 10));
+        }}
+
+
+#################################
+Method and Constructor Reference:
+#################################
+
+Method Reference:
+-----------------
+- Method Reference are alternative to Lambda Expression
+  Lambda Expression---> Method Reference
+
+- The purpose of the :: colon operator is method reference
+
+- one method refering to another method
+  like,
+  run() method refering m1() method
+
+- the biggest advantage is code reusability
+
+- you can refer either static method or instance method
+  className::methodname() // this is for static method()
+  objectName::methodname() // this is for instance method(), but in this first you have to create object of that class
+
+RULE:
+-----
+Signature must match (parameters + return type).
+Parameter types (order and count).
+Return type (void or compatible).
+
+No Support for Overloaded Methods with Ambiguity
+class Test {
+    static void print(int x) { ... } 
+    static void print(String s) { ... }
+}
+ 
+Method references cannot add extra arguments beyond the functional interface’s parameters
+BiFunction<Integer, Integer, Integer> adder = (a, b) -> a + b + 10;  // Lambda works
+
+// Method reference cannot add '+10' implicitly!
+BiFunction<Integer, Integer, Integer> adderFail = Math::addExact;  // Only does a + b
+ 
+NOTE:  Always check parameter types and return type when using method references! 🚀
+-----
+
+Example 1:
+----------
+(this is lambda Expression code)--
+
+class Test {
+	public static void main(String[] args) {
+
+		Runnable r = () -> {
+
+			for (int i = 0; i < 10; i++) {
+				System.out.println("chile thread");
+			}
+		};
+		Thread t = new Thread(r);
+		t.start();
+
+		for (int i = 0; i < 10; i++) {
+			System.out.println("main thread");
+		}}}
+
+(this is Method Reference code, for static method())--
+
+class Test {
+	public static void m1() {
+		for(int i=0; i<10; i++) {
+			System.out.println("child class");
+		}
+	}
+	public static void main(String[] args) {
+
+		Runnable r = Test::m1;
+		Thread t = new Thread(r);
+		t.start();
+
+		for (int i = 0; i < 10; i++) {
+			System.out.println("main thread");
+		}}}
+
+
+(this is Method Reference code, for instance method())--
+
+class Test {
+	public  void m1() {
+		for(int i=0; i<10; i++) {
+			System.out.println("child class");
+		}
+	}
+	public static void main(String[] args) {
+		
+        Test t1 = new Test(); // for create object
+		Runnable r = t1::m1; //then refer 
+		Thread t = new Thread(r);
+		t.start();
+
+		for (int i = 0; i < 10; i++) {
+			System.out.println("main thread");
+		}}}
+
+
+(this is Method Reference code, for different argument type )--//output is Error
+
+class Test {
+	private int m1(int x) { // here we take different argument type
+		for(int i=0; i<10; i++) {
+			System.out.println("child class");
+			
+		}
+		return 10;
+	}
+	public static void main(String[] args) {
+		
+        Test t1 = new Test(); // for create object
+		Runnable r = t1::m1; //then refer 
+		Thread t = new Thread(r);
+		t.start();
+
+		for (int i = 0; i < 10; i++) {
+			System.out.println("main thread");
+		}}}
+
+
+(this is Method Reference code, for same  argument type int )---
+
+interface interf {
+    void add(int a, int b);  // Abstract method
+}
+
+class Test {
+    // Static method with matching signature 
+    public static void sum(int x, int y) {
+        System.out.println("The sum is: " + (x + y));
+    }
+
+    public static void main(String[] args) {
+        // Lambda implementation of 'add'
+        interf i = (a, b) -> System.out.println("Sum is: " + (a + b));
+        i.add(10, 20);  // Output: "Sum is: 30"
+
+        // Method reference to 'sum' (same signature as 'add')
+        interf i1 = Test::sum;
+        i1.add(30, 51);  // Output: "The sum is: 81"
+    }
+}
+
+NOTE:
+-----
+- If the implementation is already available then go for method reference
+
+- If the implementation is not available the go for lambda expression
+
+
+Constructor Reference:
+----------------------
+- They are used to create objects concisely, especially in functional programming contexts like lambdas and streams.
+- Constructor reference is basically an alternative to Lambda expression and for code re-usability
+- if single abstract method of Functional Interface returns Object, then we can use Constructor References 
+  instead of writing/coding lambda expression
+- we use double colon:: opreator for constructor reference also
+
+Syntax : <ClassName>::new
+            Test::new ===>this is constructor reference
+Purpose:
+Shortcut for object creation in lambdas/streams.
+Works with functional interfaces (Supplier, Function, etc.).
+
+Rules:
+
+Constructor must exist.
+Signature must match the functional interface method.
+The constructor signature matches the functional interface method.
+
+Use Case:
+When you need to create objects dynamically (e.g., in streams, factories, or lambda expressions).
+Constructor references make your code cleaner and more expressive! 🚀
+
+Example 1:
+----------
+class Sample{
+	Sample(){
+		System.out.println("Sample class constructor execution");
+	}
+}
+interface Interf{
+	public Sample get();
+}
+class Test {
+	
+	public static void main(String[] args) {
+		
+        Interf i=Sample::new; // Constructor reference
+        Sample s1=i.get();
+        Sample s2 = i.get();
+        Sample s3 = i.get();
+		}}
+
+Example 2:
+----------
+class Sample{
+	Sample(String s){ //argument must be matched
+		System.out.println("Sample class constructor execution with argument:"+s);
+	}
+}
+interface Interf{
+	public Sample get(String s); //argument must be matched
+}
+class Test {
+	
+	public static void main(String[] args) {
+		
+        Interf i=Sample::new; // Constructor reference
+        Sample s1=i.get("sonal");
+        Sample s2 = i.get("praveen");
+        Sample s3 = i.get("sonal");
+		}}
+Exmaple 3:
+----------
+class Student {
+	String name;
+	int mark;
+	int age;
+	int roll;
+
+	Student(String name, int mark, int age, int roll) {
+		this.name = name;
+		this.mark = mark;
+		this.age = age;
+		this.roll = roll;
+	}
+
+	public String toString() {
+		return "Student{name='" + name + "', mark=" + mark + ", age=" + age + ", roll=" + roll + "}";
+	}}
+
+interface Interf {
+	public Student get(String name, int mark, int age, int roll);
+}
+
+class Test {
+
+	public static void main(String[] args) {
+
+		Interf i = Student::new; // Constructor reference
+		Student s1 = i.get("sonal", 05, 60, 50);
+		Student s2 = i.get("praveen", 80, 05, 70);
+		System.out.println(s1 + "...." + s2);
+        }}
+
+#####################
+✅ Java 8 Stream API:
+#####################
+
+📌 1. Shortcomings Before Java 8-->
+
+🔸 1.1 Collection Framework Limitations-->
+
+If we want to represent a group of object as a single entity then we should go for collection
+Collections like List, Set store objects efficiently.
+
+But operations like filtering, sorting, mapping required manual iteration and boilerplate code using for loops or iterators.
+
+Example:
+
+List<String> names = Arrays.asList("Praveen", "Kumar", "Java");
+List<String> filtered = new ArrayList<>();
+for(String name : names){
+   if(name.startsWith("P")) filtered.add(name);
+}
+
+🔸 1.2 Array Limitations-->
+
+Arrays store fixed-size, same-type objects.
+Processing (like sort, filter, find) required manual logic, reducing readability and increasing code size.
+
+***But Stream API introduced in Java 1.8 version comes to rescue to process objects/elements stored in Collection/Arrays in a elegant way.***
+
+✅ 2. What is Stream API in Java 8?-->
+
+if we want to process object from the collection then we should go for collection-Stream
+A Stream is a sequence of elements from a source (Collection, Array, etc.) that supports aggregate operations to process data declaratively.
+
+Stream s=c.stream(); //c-->collection
+java.util.stream package
+
+🔍 Why Stream API?-->
+
+To process collections/arrays elegantly.
+Allows filtering, mapping, reducing, finding, sorting in fewer lines.
+Enables lazy, parallel, and functional-style processing.
+Boosts readability, performance, and maintainability.
+
+✅ 3. Key Features of Stream API:
+---------------------------------
+Feature	                      Description
+🔹 Not a Data Structure	      It doesn't store data; it processes data from a source.
+🔹 Consumes a Source	      Source can be Collection, Array, IO, or Stream generator.
+🔹 Non-mutating	              Stream doesn't modify the original source; it's immutable in nature.
+🔹 Functional Style	      Uses lambda expressions and functional interfaces like Predicate, Function, Consumer.
+🔹 Lazy Evaluation	      Intermediate operations are lazy — executed only when terminal operation runs.
+🔹 Chained Operations	      Intermediate ops return a Stream, enabling method chaining.
+🔹 Single-use Only	      Once a terminal operation is executed, the Stream is consumed and closed.
+🔹 Supports Parallelism	      Can process in sequential or parallel mode.
+🔹 Maintains Order	      Respects the ordering of the source (like ArrayList maintains insertion order).
+
+✅ 4. Stream Pipeline Components:
+---------------------------------
+A Stream Pipeline consists of:
+
+Source – Collection, Array, etc.
+Intermediate Operation(s) – Zero or more (e.g., filter(), map()).
+Terminal Operation – Exactly one (e.g., collect(), forEach()).
+
+List<String> names = List.of("Java", "Spring", "Kotlin");
+names.stream()
+     .filter(s -> s.startsWith("J"))
+     .map(String::toUpperCase)
+     .forEach(System.out::println);
+
+✅ 5. Types of Stream Operations:
+---------------------------------
+
+🔹 Intermediate Operations:
+---------------------------
+
+Return a Stream → can be chained
+Lazy → not executed until terminal op runs
+
+Operation	Description
+filter()	Filters based on condition (Predicate)
+map()	        Transforms each element (Function)
+flatMap()	Flattens nested structure
+limit(n)	Limits to n elements
+skip(n)	        Skips n elements
+distinct()	Removes duplicates
+sorted()	Sorts elements (natural or comparator)
+peek()	        For debugging; performs action without consuming
+concat()	Joins 2 streams
+generate()	Infinite stream with Supplier
+iterate()	Infinite stream with seed + UnaryOperator
+of()	        Creates stream from fixed values
+
+🔹 Terminal Operations:
+-----------------------
+
+Produces a result or side-effect
+Consumes the stream (no further use)
+
+Operation	      Description
+collect()	      Converts to List, Set, Map, etc.
+forEach()	      Iterates and performs action
+forEachOrdered()      Maintains encounter order (for parallel streams)
+count()	              Returns total elements
+min() / max()	      Returns min/max based on Comparator
+findFirst()	      Returns first element (if present)
+findAny()	      Returns any element (useful in parallel)
+allMatch()	      Checks if all elements match Predicate
+anyMatch()	      Checks if any element matches Predicate
+noneMatch()	      Checks if no element matches Predicate
+reduce()	      Performs reduction (e.g., sum, product)
+
+✅ 6. Stateless vs Stateful Intermediate Operations:
+----------------------------------------------------
+Type	        Description
+Stateless	Doesn’t depend on previous or future elements
+Examples	filter(), map(), flatMap()
+
+Stateful	Requires all elements to process
+Examples	sorted(), distinct(), limit()
+
+🔸 Note: Stateful operations may require buffering or reordering, especially in parallel streams.
+
+✅ 7. Intermediate vs Terminal Operations Summary:
+--------------------------------------------------
+Criteria	      Intermediate	                  Terminal(अंतिम , समय-समय पर ,  अंतिम स्टेशन )
+Return Type	      Returns a new Stream	          Returns a non-Stream result
+Execution	      Lazy – not executed immediately	  Triggers stream execution
+Chainable	      Yes	                          No
+Count per pipeline    0 or more	                          Exactly one
+Examples	      filter(), map(), sorted()	          collect(), forEach(), count()
+
+✅ Interview Highlights:
+------------------------
+Question	                     Key Point
+Is Stream lazy or eager?	     Intermediate = lazy, Terminal = eager
+Can you reuse a Stream?	             No – once consumed, a Stream can't be reused
+Is Stream parallel by default?	     No – you must explicitly call parallelStream()
+Does Stream preserve order?	     Yes, if the source has order (like List)
+When to use map() vs flatMap()?	     map() transforms values; flatMap() flattens nested structures
+
+
+Example 1:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> l = new ArrayList<Integer>();
+		l.add(0);
+		l.add(25);
+		l.add(13);
+		l.add(54);
+
+		System.out.println(l);
+		List<Integer> l2=l.stream().filter(i->i%2==0).collect(Collectors.toList());
+		System.out.println(l2);
+        }}
+
+Example 2:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> marks = new ArrayList<Integer>();
+		marks.add(0);
+		marks.add(25);
+		marks.add(13);
+		marks.add(54);
+		System.out.println(marks);
+		List<Integer> updatedmarks=marks.stream().map(i->i+5).collect(Collectors.toList());
+		System.out.println(updatedmarks);
+        }}
+
+
+Example 3:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> marks = new ArrayList<Integer>();
+		marks.add(45);
+		marks.add(25);
+		marks.add(13);
+		marks.add(54);
+		System.out.println(marks);
+		long failedstudent=marks.stream().filter(i-> i<30).count();
+		
+		System.out.println(failedstudent);
+        }}
+
+
+Example 4:(natural sorting)
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> marks = new ArrayList<Integer>();
+		marks.add(45);
+		marks.add(25);
+		marks.add(13);
+		marks.add(54);
+		System.out.println(marks);
+		List<Integer> sortedlist=marks.stream().sorted().collect(Collectors.toList());
+		
+		System.out.println(sortedlist);
+        }}
+
+Example 5: (Ascending and descending order)(internaly using Comparator, compare() method)
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> marks = new ArrayList<Integer>();
+		marks.add(45);
+		marks.add(25);
+		marks.add(13);
+		marks.add(54);
+		System.out.println(marks);
+		List<Integer> sortedlist=marks.stream().sorted((i1 , i2)->(i1<i2)?+1:(i1>i2)?-1:0).collect(Collectors.toList());
+		System.out.println("descending order"+sortedlist);
+		
+		List<Integer> sortedlist1=marks.stream().sorted((i1 , i2)->(i1<i2)?-1:(i2>i2)?+1:0).collect(Collectors.toList());
+		System.out.println("ascending order"+sortedlist1);
+        }}
+
+
+Example 6: (Ascending and descending order)(internaly using Comparable, compareTo() method)
+----------
+
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> marks = new ArrayList<Integer>();
+		marks.add(45);
+		marks.add(25);
+		marks.add(13);
+		marks.add(54);
+		System.out.println(marks);
+		List<Integer> sortedlist=marks.stream().sorted((i1 , i2)->i1.compareTo(i2)).collect(Collectors.toList());
+		System.out.println("asscending order"+sortedlist);
+		
+		List<Integer> sortedlist1=marks.stream().sorted((i1 , i2)->-i1.compareTo(i2)).collect(Collectors.toList());
+                   //or
+		List<Integer> sortedlist1=marks.stream().sorted((i1 , i2)->i2.compareTo(i1)).collect(Collectors.toList());
+		System.out.println("descending order"+sortedlist1);
+        }}
+
+
+Example 7: (Ascending and descending order)(internaly using Comparable, compareTo() method)(using string)
+----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<String> l = new ArrayList<String>();
+		l.add("sunny");
+		l.add("anuska");
+		l.add("kiara");
+		l.add("malika");
+		System.out.println(l);
+		
+		List<String> sortedlist=l.stream().sorted().collect(Collectors.toList()); // natural ordering
+		System.out.println("natural sorting:"+sortedlist);
+		
+		List<String>sortedlist1=l.stream().sorted((s1 , s2)->s1.compareTo(s2)).collect(Collectors.toList()); //using comparator
+		System.out.println(sortedlist1);
+		List<String> sortedlist2=l.stream().sorted((s1 , s2)->s2.compareTo(s1)).collect(Collectors.toList()); //reverse order
+		System.out.println(sortedlist2);
+        }}
+
+Example 8(increasing length order)
+---------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<String> l = new ArrayList<String>();
+		l.add("s");
+		l.add("ssssss");
+		l.add("sss");
+		l.add("ssss");
+		System.out.println(l);
+
+		Comparator<String> c = (s1, s2) -> {
+			int a = s1.length();
+			int b = s2.length();
+			// Compare lengths first
+            if (a > b) return +1;      // s1 is longer
+            else if (a < b) return -1;  // s2 is longer
+            else return s1.compareTo(s2); // If lengths are equal, sort lexicographically
+
+		};
+		List<String> sortedlist1 = l.stream().sorted(c).collect(Collectors.toList()); // using comparator
+		System.out.println(sortedlist1);
+                }}
+
+Example 9:(min and max element)
+---------
+[5,3,10,15,4]
+
+[3,4,5,10,15]--> ascending order
+min-->3
+max-->15
+
+[15,10,5,4,3]--> descending order
+min-->15
+max-->3
+
+NOTE: in the sorting min and max is defined not based on the value according to the sorting
+first element is consider as min
+last element is connsider as max
+
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> l = new ArrayList<Integer>();
+		l.add(5);
+		l.add(8);
+		l.add(4);
+		l.add(66);		
+		System.out.println(l);
+
+		Integer min=l.stream().min((i1 , i2)->i1.compareTo(i2)).get();
+		System.out.println(min);
+		
+		Integer max=l.stream().max((i1 , i2)->-i1.compareTo(i2)).get();
+		System.out.println(max);
+	}
+}
+
+Example 10:(iterate element by using forEach() method)
+-----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> l = new ArrayList<Integer>();
+		l.add(5);
+		l.add(8);
+		l.add(4);
+		l.add(66);		
+		System.out.println(l);
+
+		l.stream().forEach(System.out::println);
+		}}
+
+Example 11:(square value)
+-----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> l = new ArrayList<Integer>();
+		l.add(5);
+		l.add(8);
+		l.add(4);
+		l.add(66);
+		System.out.println(l);
+
+		Consumer<Integer> c = i -> {
+			System.out.println("square of " + i + " is:" + (i * i));
+		};
+		l.stream().forEach(c);
+                //or
+		l.stream().forEach(i -> {
+			System.out.println("square of " + i + " is:" + (i * i));
+		});
+
+	}}
+
+Example 12:(convert Stream of element to Array by using toarray() method)
+-----------
+class Test {
+	public static void main(String[] args) {
+
+		ArrayList<Integer> l = new ArrayList<Integer>();
+		l.add(5);
+		l.add(8);
+		l.add(4);
+		l.add(66);
+		System.out.println(l);
+
+		Integer[] a =l.stream().toArray(Integer[] ::new);
+		
+		for(Integer i1:a) {
+		System.out.println(i1);
+		}
+Stream.of(a).forEach(System.out::println);// again print Stream to array.
+	}}
+
+Example 13: (use of Stream.of() method)
+-----------
+class Test {
+	public static void main(String[] args) {
+
+		Stream<Integer> s = Stream.of(12,54,98,52);
+		s.forEach(System.out::println);
+
+                //again convert array to stream
+                Integer []a= {52,65,84,};
+		Stream.of(a).forEach(System.out::println);
+	}}
+
+🔷 What is a Parallel Stream in Java:
+-------------------------------------
+- A Parallel Stream splits the data into multiple chunks and processes them concurrently on multiple threads, 
+  unlike a sequential stream, which processes data one element at a time in a single thread.
+
+🔸 Key Concept Comparison:
+--------------------------
+Feature	            Sequential Stream	            Parallel Stream
+Threading	    Single-threaded	            Multi-threaded (ForkJoinPool)
+Processing	    One item at a time	            Multiple items in parallel
+Performance	    Slower for large data	    Faster (if used correctly)
+Order guarantee	    Maintains original order	    Order not guaranteed (unless forced)
+Use-case	    Small data, order-sensitive	    Large data, compute-heavy operations
+
+🔷 How to Create Parallel Stream:
+---------------------------------
+✅ From a Collection
+
+List<Integer> list = Arrays.asList(1, 2, 3, 4, 5);
+list.parallelStream(); // returns a parallel stream
+
+✅ Convert Sequential Stream to Parallel
+
+list.stream().parallel(); // same as parallelStream()
+
+🔷 Internal Working:
+--------------------
+Parallel streams internally use the ForkJoinPool.commonPool (a thread pool).
+
+It divides data into multiple chunks and processes them recursively using fork() and join().
+
+Best suited when:
+
+Large datasets (≥ 10,000 elements)
+
+CPU-intensive tasks
+
+Independent processing (no shared mutable state)
+
+🔷 ⚠️ When Not to Use Parallel Streams:
+----------------------------------------
+For small collections — overhead > benefits
+
+If task involves I/O, blocking, or shared mutable state
+
+When order matters strictly
+
+When thread safety is an issue
+
+🔷 Interview Tip: Pros and Cons:
+--------------------------------
+✅ Pros:
+Better performance on multi-core processors
+Clean syntax, no manual threading
+Automatic splitting and parallel execution
+
+❌ Cons:
+No control over threads
+Harder to debug
+Unsafe if shared mutable state is not handled
+
+Example 1: Parallel Sum of Squares
+---------
+class Test {
+	public static void main(String[] args) {
+        List<Integer> number = Arrays.asList(1,2,3,4,5,6,7,8);
+        		
+            int sum = number.parallelStream().map(n->n*n).reduce(0, Integer::sum);
+            System.out.println("sum of square:"+sum);  		
+        }}
+
+Example 2: Parallel Filter and Print (Unordered)
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> names = Arrays.asList("Raj", "Ravi", "Rakesh", "Praveen", "Ramesh");
+        		
+            names.parallelStream().filter(name->name.startsWith("R"))
+            .forEach(System.out::println); 		
+        }}
+
+Example 3: Forcing Order with forEachOrdered()
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> cities = Arrays.asList("Delhi", "Mumbai", "Chennai", "Bangalore");
+        		
+            cities.parallelStream()
+            .forEachOrdered(System.out::println); 		
+        }}
+
+
+Collectors API:
+---------------
+The Collectors class is part of java.util.stream package.
+
+It provides utility methods like,
+
+toList(), toSet(), toMap() – collect data into collections
+joining() – concatenate strings
+counting() – count elements
+groupingBy(), partitioningBy() – group data by a classifier
+summarizingInt(), averagingDouble() – stats on numeric data
+
+It's a utility class with many static factory methods used with .collect(...). 
+used to accumulate elements of a Stream into a final result (like a List, Set, Map, or even a single value).
+
+✅ Syntax:
+----------
+List<String> names = employees.stream()
+                              .map(Employee::getName)
+                              .collect(Collectors.toList());
+
+✅ Common Collectors Methods:
+-----------------------------
+Collector	    Description
+toList()	    Collects elements into a List
+toSet()	            Collects elements into a Set
+toMap(key, value)   Collects elements into a Map
+joining()	    Concatenates elements into a String
+counting()	    Returns total count
+summarizingInt()    Returns count, sum, min, max, average
+groupingBy()	    Groups elements by a key
+partitioningBy()    Splits into 2 groups based on predicate (true/false)
+
+✅ Where is it used:
+--------------------
+It is used with the terminal operation:
+
+collect(Collector<T, A, R> collector)
+This is a terminal method in Stream API.
+
+✅ Conclusion:
+---------------
+Feature	                Belongs To
+Stream<T>	        Stream API
+collect() method	Stream API (terminal op)
+Collectors.toList()	Collector API (helper class inside Stream API)
+
+So Collector API is a sub-part or utility part of the Stream API.
+It's like a toolkit used to process and return results from streams.
+
+Example 1: toList()
+---------
+class Test {
+	public static void main(String[] args) {
+        List<String> cities = Arrays.asList("Delhi", "Mumbai", "Chennai", "Bangalore");
+        		
+            List<String> uppercasename= cities.stream().map(String::toUpperCase).collect(Collectors.toList());
+            System.out.println(uppercasename);
+            
+        }}
+
+Example 2: toSet()
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> cities = Arrays.asList("Delhi", "Mumbai", "Chennai", "Bangalore");
+        		
+            Set<String> uppercasename= cities.stream().map(String::toUpperCase).collect(Collectors.toSet());
+            System.out.println(uppercasename);
+            
+        }}
+
+Example 3: joining() – Combine Strings with Delimiter, Prefix, and Suffix
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> cities = Arrays.asList("Delhi", "Mumbai", "Chennai", "Bangalore");
+        		
+            String result=cities.stream()
+            .collect(Collectors.joining(",","[" , "]"));
+            
+            System.out.println(result);
+        }}
+
+Example 4: counting() – Count elements in a stream
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> item = Arrays.asList("A", "B", "C", "A", "B");
+        		
+            long count=item.stream().collect(Collectors.counting());
+            System.out.println(count);
+        }}
+
+Example 5: summarizingInt() – Get count, sum, min, avg, max
+----------
+class Test {
+	public static void main(String[] args) {
+        List<Integer> number = Arrays.asList(10,20,30,40);
+        		
+        IntSummaryStatistics stats = number.stream()
+                .collect(Collectors.summarizingInt(Integer::intValue));
+        
+        System.out.println("Count: " + stats.getCount());
+        System.out.println("Sum: " + stats.getSum());
+        System.out.println("Min: " + stats.getMin());
+        System.out.println("Avg: " + stats.getAverage());
+        System.out.println("Max: " + stats.getMax());
+        
+        }}
+
+Example 6: toMap() – Convert list to Map<K, V>
+----------
+class Test {
+	public static void main(String[] args) {
+        List<String> names = Arrays.asList("Java", "Spring", "Hibernate");
+        		
+        Map<String,Integer> nameLengthMap= names.stream().collect(Collectors.toMap(name->name, name->name.length()));
+        System.out.println(nameLengthMap);
+        }}
+🛑 Note: If you have duplicate keys, you'll need to handle it using a merge function, or else it throws IllegalStateException.
+
+Example 7: groupingBy() – Grouping by a field (real-world)
+----------
+class Employee {
+	String name;
+	String dept;
+
+	Employee(String name, String dept) {
+		this.name = name;
+		this.dept = dept;
+	}
+
+	public String getdept() {
+		return dept;
+	}
+
+	public String getname() {
+		return name;
+	}
+}
+
+class Test {
+	public static void main(String[] args) {
+        List<Employee> emp = Arrays.asList(
+        new Employee("alice" , "hr"),
+        new Employee("Bob", "IT"),
+        new Employee("Charlie", "HR"),
+        new Employee("David", "Finance"),
+        new Employee("Eve", "IT"));
+
+Map<String,List<Employee>> groupedbydept=emp.stream().collect(Collectors.groupingBy(Employee::getdept));
+groupedbydept.forEach((dept ,emplist)->{
+	System.out.println("department"+dept);
+	emplist.forEach(e->System.out.println("_"+e.getname()));
+});
+        }
+}
+	
+
+##################################
+Date and Time API (Joda-Time API):
+##################################
+Java 8 introduces a new Date and Time API under the package java.time. Following are some of the important classes introduced in java.time package.
+it is introduced by joda.org
+
+LocalDate(C)--> It represent to handle date value
+LocalTime(C)--> it represent to handel time value 
+
+LocalDate.now()--> It is a factory method present inside LocalDate class
+LocalTime.now()--> It is a factory method present inside LocalTime class
+
+getDayOfMonth()--> this method current print day value
+getMonthValue()--> this method current print month value
+getYear()--> this method print current year value
+
+getHour()--> this method print current hours
+getMinute()--> this method print current minute
+getSecond()--> this method print current second
+getNano()--> this method print current nanosecond
+
+LocalDateTime(C)--> this class represent to handle both date and time
+
+LocalDateTime.of()--> this method represent simaltenusly like, LocalDateTime.of(yy,mm,dd,h,m,s,n),
+
+plusMonths(),minusMonth(),plusDay(),minusDay()...same for all hour,second etc..--->
+thease method represent after and befor like,
+plusMonth(6)-> means what the month after six month from current month
+minusMonth(4)-> means what the month before 4 month from current month
+
+Period(C)--> this represent time duration between two dates, means quantity of times
+Period.between()--> this method represent period, duration like, this month to that month, or this year to that year
+
+Year(C)--> it represent to handle year
+
+ZoneId(C)--> it represent internationalization like Zone , AsiaZone, UsZone etc.
+ZonedDateTime(C)-->it represent, in a particular zone what is the date and time
+
+systemDefault()--> this method represent
+
+Example 1:
+----------
+import java.time.LocalDate;
+import java.time.LocalTime;
+class Test {
+	public static void main(String[] args) {
+
+		LocalDate d = LocalDate.now();
+		System.out.println(d);
+		
+		LocalTime t = LocalTime.now();
+		System.out.println(t);
+		
+	}}
+
+Example 2:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		LocalDate date = LocalDate.now(); // this is default to print date 
+		System.out.println(date);
+		int dd=date.getDayOfMonth(); //print Day
+		int mm= date.getMonthValue(); //print month
+		int yy=date.getYear();//print year
+		
+		System.out.printf("%d-%d-%d",dd,mm,yy);// this is my custom to print we using printf() method not println
+		
+	}}
+
+Example 3:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		LocalTime t = LocalTime.now();
+		
+		int h=t.getHour();
+		int m=t.getMinute();
+		int s=t.getSecond();
+		int n=t.getNano();
+		
+		System.out.printf("%d:%d:%d:%d",h,m,s,n);
+	}}
+
+
+Example 4:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		LocalDateTime dt = LocalDateTime.now();
+		System.out.println(dt);
+	}}
+
+Example 5:
+----------
+class Test {
+	public static void main(String[] args) {
+
+		LocalDateTime dt = LocalDateTime.now();
+		System.out.println(dt);
+		
+		int dd=dt.getDayOfMonth();
+		int mm=dt.getMonthValue();
+		int yy=dt.getYear();
+		
+		System.out.printf("Date:%d-%d-%d",dd,mm,yy);
+		
+		int h=dt.getHour();
+		int m=dt.getMinute();
+		int s=dt.getSecond();
+		int n=dt.getNano();
+		
+		System.out.printf("\nTime:%d:%d:%d:%d",h,m,s,n);
+	}}
+
+Example 6:
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		LocalDateTime dt =  LocalDateTime.of(2000, 04, 05,12,45);
+		System.out.println(dt);
+	}}
+
+Example 7:(print what exact month after 6 month and before 6 month)
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		LocalDateTime dt =  LocalDateTime.of(2000,Month.APRIL, 05,12,45);
+		System.out.println(dt);
+		
+		System.out.println("after six month:"+ dt.plusMonths(6));
+		System.out.println("before six month:"+dt.minusMonths(6));
+	}}
+
+Example 8:(it print period like, from this day to day or this year to this year)
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		LocalDate birthday =  LocalDate.of(2000,Month.APRIL,05);
+		LocalDate today = LocalDate.now();
+		
+		Period p = Period.between(birthday, today);
+		
+		System.out.printf("age is %d year %d month %d days",p.getYears(),p.getMonths(),p.getDays());
+		System.out.println();
+
+		LocalDate deathday = LocalDate.of(2000+60, Month.APRIL, 05); // i added 60 because i suppose average life id 60 years
+	        Period p1 = Period.between(today, deathday);
+		int d = p1.getYears()*365+p1.getMonths()*30+p1.getDays();
+		System.out.println("/n you live only %d days"+d);
+			
+	}}
+
+Example 9:(leap year program)
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Scanner sc = new Scanner(System.in);
+		
+		System.out.println("enter year");
+		int n=sc.nextInt();
+		
+		Year y = Year.of(n);
+		if(y.isLeap()) {
+			System.out.printf("%d is leap year ",n);
+		}
+		else
+		{
+			System.out.printf("%d is not leap year" ,n);
+		}
+	}}
+
+Example 10:(ZoneId program)
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		ZoneId z = ZoneId.systemDefault();
+		System.out.println(z);
+	}}
+
+Example 11:(ZoneId program)
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		ZoneId z = ZoneId.systemDefault();
+		System.out.println(z);
+		
+		ZoneId la = ZoneId.of("America/Los_Angeles");
+		ZonedDateTime zt = ZonedDateTime.now(la);
+		System.out.println(zt);
+	}}
+
+
+###############
+Optional class:
+###############
+- java.util.Optional class introduced in java 1.8 version
+- Optional class is used to avoid NullPointerException in the program
+- Encourage developers to think about absence of values
+- Promote null-safe, functional-style programming
+
+
+Q. what is NullPointerException(NPE)?
+- when we perform some operation on null value then we will get NPE
+                        String s =null;
+                        s.length() //NPE
+
+- To avoid NPE we have to implement null check before performing operation on the obeject
+                   String s =null;
+                if(s!==null){
+               syso(s.length());}
+📌 Why Optional Was Needed
+--------------------------
+🔴 Before Java 8:
+
+String name = user.getName(); // Could throw NPE if user is null
+if (name != null) {
+    System.out.println(name.toUpperCase());
+}
+✅ With Optional:
+-----------------
+Optional<String> name = Optional.ofNullable(user.getName());
+name.ifPresent(n -> System.out.println(n.toUpperCase()));
+
+🔹 How to Create Optional Objects
+---------------------------------
+Method	                          Description
+Optional.of(value)	          Returns Optional containing non-null value; throws NullPointerException if value is null
+Optional.ofNullable(value)	  Returns Optional if value is not null, else returns empty Optional
+Optional.empty()	          Returns an empty Optional
+
+Examples:
+---------
+Optional<String> opt1 = Optional.of("Praveen");        // ✅ OK  ✅ Use when you are 100% sure value is not null.
+Optional<String> opt2 = Optional.ofNullable(null);     // ✅ OK, returns empty ✅ Use when the value may be null.
+Optional<String> opt3 = Optional.empty();              // ✅ Empty Optional ✅ Use to represent an empty Optional (no value).
+Optional<String> opt4 = Optional.of(null);             // ❌ Throws NPE! 
+
+🔹 Optional API – Important Methods
+-----------------------------------
+🔸 isPresent() ✅
+Returns true if value is present.
+
+if (opt.isPresent()) {
+   System.out.println(opt.get());
+}
+
+🔸 ifPresent(Consumer) ✅
+Executes action only if value is present.
+
+opt.ifPresent(val -> System.out.println(val.toUpperCase()));
+
+🔸 get() ⚠️ (Not Recommended)
+Returns value if present, else throws NoSuchElementException. Use only if you're sure it's not empty.
+
+String value = opt.get(); // risky
+
+🔸 orElse(defaultValue) ✅
+Returns value if present, otherwise returns the given default.
+
+String name = opt.orElse("Default Name");
+
+🔸 orElseGet(Supplier) ✅
+Similar to orElse(), but uses a Supplier (lazy-loaded).
+
+String name = opt.orElseGet(() -> getDefaultName());
+
+🔸 orElseThrow(Supplier) ✅
+Throws custom exception if value is absent.
+
+String name = opt.orElseThrow(() -> new IllegalArgumentException("Name not found"));
+
+🔸 map(Function) ✅
+Applies transformation if value is present, returns new Optional.
+
+Optional<String> upper = opt.map(String::toUpperCase);
+
+🔸 flatMap(Function) ✅
+flatMap() is used when the mapping function already returns an Optional.
+Same as map but avoids nested Optionals.
+
+Optional<User> userOpt = Optional.of(new User("Praveen"));
+Optional<String> nameOpt = userOpt.flatMap(user -> Optional.ofNullable(user.getName()));
+
+Example 1:(Optional.of())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> name=Optional.of("sonal");
+		System.out.println("name:"+name.get());
+		
+	}}
+
+
+Example 2:(Optional.ofNullable())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		String input =null;
+		Optional<String> name = Optional.ofNullable(input);
+		System.out.println("is value present:"+name.isPresent());
+	}}
+
+Example 3:(Optional.empty())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> name = Optional.empty();
+		System.out.println("Empty?"+name.isEmpty());
+	}}
+
+Example 4:(isPresent() and get())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> city = Optional.of("delhi");
+		if(city.isPresent()) {
+			System.out.println(city.get());
+		}
+	}}
+
+Example 5:(ifPresent())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String>role = Optional.of("admin");
+		role.ifPresent(val->System.out.print("role:"+val));
+	}}
+
+Example 6:(orElse())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> user = Optional.ofNullable(null);
+		
+		String result = user.orElse("guest");
+		System.out.println(result);
+	}}
+
+Example 7:(orElseGet())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> tokenopt = Optional.ofNullable(null);
+		String token = tokenopt.orElseGet(()-> generatetoken());
+		System.out.println(token);
+	}
+	private static String generatetoken() {
+		System.out.println("gereration token");
+		return "xyz"+System.currentTimeMillis();
+		}}
+
+Example 8:(orElseThrow())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> email = Optional.ofNullable(null);
+        try {
+            String value = email.orElseThrow(() -> new IllegalArgumentException("Email is required!"));
+            System.out.println("Email: " + value);
+        } catch (Exception e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+    }
+}
+
+Example 9:(map())
+----------
+class Test {
+	public static void main(String[] args) {
+	
+		Optional<String> lang = Optional.of("java");
+		Optional<String> upper = lang.map(String::toUpperCase);
+		System.out.println(upper.get());
+    }
+}
+
+Example 10:(flatMap())
+----------
+class Test {
+	public static void main(String[] args) {
+	Optional<User> useropt = Optional.of(new User("praveen@email.com"));
+		Optional<String> emailopt=useropt.flatMap(User::getemail);
+		System.out.println("email"+ emailopt.orElse("not found"));
+    }
+	
+	static class User{
+		private Optional<String>email;
+		
+		public User(String email) {
+			this.email =Optional.ofNullable(email);
+		}
+		public Optional<String> getemail(){
+			return email;
+		}}}
+
+Example 11:(Find First Matching Element (filter + findFirst → Optional))
+----------
+class Test {
+	public static void main(String[] args) {
+		
+		List<String> names = Arrays.asList("Raj", "Ravi", "Praveen", "Ramesh");
+		
+		Optional<String> result = names.stream().filter(name->name.startsWith("p")).findFirst();
+		
+		System.out.println("found:"+result.orElse("not found"));
+	       }}
+
+Example 12:(Find Any Even Number and Square It (map + filter + findAny))
+-----------
+class Test {
+	public static void main(String[] args) {
+		
+		List<Integer> numbers = Arrays.asList(12,54,68,92);
+		
+		Optional<Integer> result=numbers.stream().filter(n->n%2==0).map(n->n*n).findAny();
+		
+		System.out.println("found:"+result.orElse(-1));
+	}	
+}
+
+Example 13:(Stream + Optional + orElseThrow() (handle missing case))
+-----------
+class Test {
+	public static void main(String[] args) {
+		
+		List<String> emails = Arrays.asList("test@abc.com", "dev@xyz.com");
+		
+		String adminemail = emails.stream()
+				.filter(email->email.endsWith("dev@xyz.com"))
+				.findFirst()
+		        .orElseThrow(() -> new RuntimeException ("missing"));
+		System.out.println(adminemail);
+          }	}
+
+Example 14:(Using flatMap() to Handle Nested Optionals in Stream)
+-----------
+class Test {
+	public static void main(String[] args) {
+        List<User> users = Arrays.asList(
+            new User("Raj", "raj@mail.com"),
+            new User("Praveen", null), // No email
+            new User("John", "john@gmail.com")
+        );
+
+        users.stream()
+            .map(User::getEmail)         // Optional<String>
+            .flatMap(Optional::stream)   // Unwrap to Stream<String>
+            .filter(email -> email.endsWith("@mail.com"))
+            .forEach(System.out::println);
+    }
+
+    static class User {
+        String name;
+        Optional<String> email;
+
+        User(String name, String email) {
+            this.name = name;
+            this.email = Optional.ofNullable(email);
+        }
+
+        Optional<String> getEmail() {
+            return email;
+        }}}
+
+🧠 Why flatMap(Optional::stream)?
+
+flatMap() is used when the mapping function already returns an Optional.
+Because map() alone would return Stream<Optional<String>>, but flatMap unwraps it to Stream<String> so we can filter/map normally.
+
+Example 15:(Count Employees with Present Email (filter by Optional presence)
+-----------
+class Test {
+	public static void main(String[] args) {
+        List<Employee> employee = Arrays.asList(
+        		new Employee("Praveen", "praveen@email.com"),
+                new Employee("Ravi", null),
+                new Employee("Kiran", "kiran@company.com")
+        );
+
+       long count = employee.stream()
+    		   .map(Employee::getEmail)
+    		   .filter(Optional::isPresent)
+    		   .count();
+       System.out.println(count);
+    }
+
+    static class Employee {
+        String name;
+        Optional<String> email;
+
+        Employee(String name, String email) {
+            this.name = name;
+            this.email = Optional.ofNullable(email);
+        }
+
+        Optional<String> getEmail() {
+            return email;
+        }}}
+
+
+Example 16:
+----------
+class Employee{
+	String name;
+	Optional<String> email;
+	
+	Employee(String name, String email){
+		this.name=name;
+		this.email=Optional.ofNullable(email);
+	}
+	public Optional<String> getemail(){
+		return email;
+	}
+}
+
+class Test {
+	public static void main(String[] args) {
+	
+		Employee e = new Employee("praveen",null);
+		String email=e.getemail().orElse("no-email@company.com");
+		System.out.println("email"+email);
+		
+	}}
+
+Example 17:
+-----------
+(Without Optional Class)
+class User {
+	public String getUserNameById(Integer id) {
+		if (id == 100) {
+			return "raju";
+		} else if (id == 101) {
+			return "rani";
+
+		} else if (id == 102) {
+			return "sonal";
+
+		} else {
+			return null;
+		}}}
+
+public class MsgService {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		System.out.println("enter id");
+		int userid = sc.nextInt();
+
+		User u = new User();
+
+		String username = u.getUserNameById(userid);
+		String msg = username.toUpperCase() + ",hello";
+		System.out.println(msg);
+	}}
+
+(With Optional Class)
+
+class User {
+	
+	public Optional<String> getusername(Integer id) {
+		String name = null;
+		if (id == 100) {
+			name = "raju";
+		} 
+		else if (id == 101) {
+			name = "rani";
+		} 
+		else if (id == 102)
+			
+		{
+			name = "sonal";
+		}
+		return Optional.ofNullable(name);
+       }}
+
+public class MsgService {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		System.out.println("enter id");
+		int userid = sc.nextInt();
+
+		User u = new User();
+		Optional<String> username = u.getusername(userid);
+		if (username.isPresent()) {
+			String name = username.get();
+			System.out.println(name.toUpperCase() + ",hello");
+		} else {
+			System.out.println("data not found");
+		}}}
+
+
+##################
+CompletableFuture:
+##################
+CompletableFuture is part of the java.util.concurrent package.
+It was introduced in Java 8 to simplify writing asynchronous, non-blocking, and event-driven code.
+
+It allows:
+
+✅ Running tasks asynchronously
+✅ Chaining multiple tasks (dependent or independent)
+✅ Handling exceptions gracefully
+✅ Running tasks in parallel without manually handling threads
+
+🔹 Why use CompletableFuture:
+-----------------------------
+Before Java 8:
+
+We used ExecutorService, Runnable, Callable, Future etc.
+
+Future.get() blocks the main thread.
+
+With CompletableFuture:
+
+You can create non-blocking pipelines.
+
+Cleaner and easier chaining.
+
+🔹 Basic Structure:
+------------------
+CompletableFuture<T> future = CompletableFuture.supplyAsync(() -> {
+    // Task that returns a result
+    return result;
+});
+Or for Runnable tasks (that return nothing):
+
+CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+    // Task that performs something
+});
+
+✅ CompletableFuture – Important Methods (Java 8):
+--------------------------------------------------
+🔹 1. Creating CompletableFuture
+Method	                             Description
+runAsync(Runnable)	             Runs a task asynchronously that doesn't return a value
+runAsync(Runnable, Executor)	     Same as above but with a custom thread pool
+supplyAsync(Supplier<T>)	     Runs a task asynchronously and returns a result
+supplyAsync(Supplier<T>, Executor)   Same with custom thread pool
+
+🔹 2. Transforming Results (Chaining)
+Method	                Description
+thenApply(fn)	        Transforms the result of the current stage
+thenApplyAsync(fn)	Same, but executes asynchronously
+thenAccept(Consumer)	Consumes the result (no return)
+thenRun(Runnable)	Runs a task after the previous one completes (no input/output)
+
+🔹 3. Combining CompletableFutures
+Method	                          Description
+thenCombine(future, combiner)	  Combines two independent results into one
+thenCompose(fn)	                  Chains two stages where the second depends on the first’s result
+allOf(future1, future2,...)	  Waits for all futures to complete (returns Void)
+anyOf(future1, future2,...)	  Completes when any one future completes first
+
+🔹 4. Handling Exceptions
+Method	                Description
+exceptionally(fn)	Handles exceptions (like catch)
+handle(fn)	        Handles both normal result and exception
+whenComplete(fn)	Runs after completion (result or error), like finally (non-returning)
+
+🔹 5. Manually Completing Futures
+Method	                        Description
+complete(value)	                Manually completes the future successfully
+completeExceptionally(ex)	Completes the future with an exception
+
+🔹 6. Checking & Utility Methods
+Method	                Description
+isDone()	        Checks if the future is completed
+isCancelled()	        Checks if it was cancelled
+cancel(true/false)	Cancels the execution
+get() / join()	        Blocks and returns the result
+getNow(default)	        Returns result if done, else default value
+obtrudeValue(value)	Forcefully sets result (discouraged usage)
+
+✅ Bonus (Java 9+)
+orTimeout(), completeOnTimeout() – Timeout support
+
+newIncompleteFuture() – Create an incomplete future to complete later
+
+
+Example 1: supplyAsync() – Run task in background and return result
+----------
+import java.util.concurrent.CompletableFuture;
+
+public class Example1_SupplyAsync {
+    public static void main(String[] args) {
+        System.out.println("Main Thread: " + Thread.currentThread().getName());
+
+        // Run async task and return result
+        CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> {
+            System.out.println("Task Thread: " + Thread.currentThread().getName());
+            try {
+                Thread.sleep(1000); // simulate delay
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            return "✅ Task Completed!";
+        });
+
+        // Block and get result (for demonstration only)
+        String result = future.join(); // or future.get();
+        System.out.println("Result: " + result);
+    }
+}
+
+Example 2: runAsync() – Run a task that doesn't return anything
+----------
+import java.util.concurrent.CompletableFuture;
+
+public class Example2_RunAsync {
+    public static void main(String[] args) {
+        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            System.out.println("Task running in: " + Thread.currentThread().getName());
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            System.out.println("🔔 Task done!");
+        });
+
+        future.join(); // Wait for completion
+    }
+}
+
+Example 3: thenApply() – Transform result
+----------
+import java.util.concurrent.CompletableFuture;
+
+public class Example3_ThenApply {
+    public static void main(String[] args) {
+        CompletableFuture<String> future = CompletableFuture.supplyAsync(() -> "Java")
+                .thenApply(str -> str + " 8")
+                .thenApply(str -> str + " Features");
+
+        System.out.println("Result: " + future.join());
+    }
+}
+
+Example 4: thenAccept() – Consume result without returning
+----------
+import java.util.concurrent.CompletableFuture;
+
+public class Example4_ThenAccept {
+    public static void main(String[] args) {
+        CompletableFuture.supplyAsync(() -> "Parallel Stream")
+                .thenAccept(data -> System.out.println("💡 Received: " + data));
+
+        try {
+            Thread.sleep(500); // to let async task complete
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+}
+Example 5: thenRun() – Run something after previous completes, no input or output
+----------
+import java.util.concurrent.CompletableFuture;
+
+public class Example5_ThenRun {
+    public static void main(String[] args) {
+        CompletableFuture.supplyAsync(() -> {
+            System.out.println("Downloading File...");
+            return null;
+        }).thenRun(() -> System.out.println("🎉 File Download Complete!"));
+    }
+}
+
+
+
+//This is ashok it lecture in this there is lot of stream api question so and some concept so practice after completing this tutorial
+https://www.youtube.com/watch?v=GsO0rQ07dzk&list=PLvB27xra7Bgr30fTRkDLOJ7kGTWRr2bAb&index=10
+
+
+https://www.benchresources.net/java-8-primitive-supplier-functional-interface/
+              https://www.waytoeasylearn.com/learn/primitive-type-functional-interfaces/
+                (in this above link lot of example are available go and practic
